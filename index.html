@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="BiteMATE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#B5282A" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#170E0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#C9141C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#C9141C" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="apple-touch-startup-image" href="startup-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -813,7 +813,9 @@ header.top h1{color:var(--ink)}header.top .sub{color:color-mix(in srgb,var(--ink
 /* ===== v75: launch screen, "Into the pot" (GSAP) ===== */
 #splash{position:fixed;inset:0;z-index:200;background:#C9141C;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #splash.out{pointer-events:none}
-html:has(#splash:not(.out)){background:#C9141C}
+html:has(#splash:not(.out)),html:has(#splash:not(.out)) body{background:#C9141C!important}
+/* iOS paints the strips under the clock and the home bar from the page colour, not from the launch screen: keep both red until it hands over */
+#splash::before{content:"";position:fixed;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px) - 60px);bottom:calc(-1 * env(safe-area-inset-bottom,0px) - 60px);background:#C9141C;z-index:-1}
 #sp-scene{position:absolute;left:50%;top:max(calc(env(safe-area-inset-top,0px) + 8px),calc(50% - 340px));width:402px;height:600px;margin-left:-201px}
 .sp-ing{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;opacity:0}
 #sp-pot{position:absolute;left:113px;top:192px;width:176px;height:176px}
@@ -2715,4 +2717,10 @@ vRecipes=function(){
 };
 try{if(READY)render()}catch(e){}
 
+/* the phone's status-bar tint follows what is on screen: the launch red, then each tab's colour */
+function syncTheme(){const sp=document.getElementById('splash'),up=sp&&!sp.classList.contains('out');
+  const c=up?'#C9141C':(getComputedStyle(document.body).getPropertyValue('--tc').trim()||'#C9141C');
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',c))}
+(function(){const o=microAfterRender;microAfterRender=function(){o();syncTheme()}})();
+document.addEventListener('bm-launched',syncTheme);syncTheme();
 </script></body></html>
