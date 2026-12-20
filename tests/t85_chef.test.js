@@ -17,9 +17,13 @@ const src=p=>p.$eval('.chefv video.on',e=>e.currentSrc||e.src).catch(()=>'');
  ok(await p.$eval('#view .bento',e=>e.firstElementChild.classList.contains('chefv')).catch(()=>false),'chef card is first in the Today bento');
  await p.waitForTimeout(600);const t0=await txt(p);ok(t0.length>5,'bubble has a line: '+t0);ok(/card-idle\.(webm|mp4)/.test(await src(p)),'idle clip plays');
  // C: tap
- await p.tap('.chefv .cv-stage');await p.waitForTimeout(900);ok(/card-laugh/.test(await src(p)),'tap plays the laugh clip');ok((await txt(p))!==t0,'tap gives a new line');
+ await p.tap('.chefv .cv-stage');await p.waitForTimeout(900);const s1=await src(p),l1=await txt(p);
+ ok(/card-(talk|wave|wink)/.test(s1),'single tap: a joke, or now and then a wave or wink ('+s1.split('/').pop()+')');ok(l1!==t0,'single tap gives a new line: '+l1);
+ if(/card-talk/.test(s1)){await p.waitForTimeout(3900);ok(/card-laugh/.test(await src(p))&&(await txt(p))!==l1,'joke punchline with a laugh: '+await txt(p))}
+ await p.waitForTimeout(5200);await p.evaluate(()=>{const s=document.querySelector('.chefv .cv-stage');s.click();setTimeout(()=>s.click(),90)});await p.waitForTimeout(900);
+ ok(/card-tickle/.test(await src(p)),'double tap plays the tickle clip');ok(/tickl|apron|fair|jollof/i.test(await txt(p)),'tickle line: '+await txt(p));
  // D: Mark Ready
- await p.waitForTimeout(5000);const nx=await p.$('.bento .nx');await nx.tap();await p.waitForTimeout(1600);
+ await p.waitForTimeout(6000);const nx=await p.$('.bento .nx');await nx.tap();await p.waitForTimeout(700);ok(await p.evaluate(()=>!!document.querySelector('#cmFx')&&document.querySelector('#cmFx').children.length>0),'Mark Ready pops confetti');await p.waitForTimeout(900);
  ok(/One down! Esi is next\./.test(await txt(p)),'Mark Ready line: '+await txt(p));ok(/card-cheer/.test(await src(p)),'Mark Ready plays the cheer clip');
  // G: other tab pauses
  await p.evaluate(()=>location.hash='#orders');await p.waitForTimeout(800);ok(await p.evaluate(()=>[...document.querySelectorAll('.chefv video')].every(v=>v.paused)),'clips pause off the Today tab');
@@ -38,8 +42,16 @@ const src=p=>p.$eval('.chefv video.on',e=>e.currentSrc||e.src).catch(()=>'');
  ok(!(await p.$('#chefMoment video')),'no full-screen video with reduced motion');await p.tap('#chefMoment',{force:true});await p.waitForTimeout(700);
  ok(await p.evaluate(()=>[...document.querySelectorAll('.chefv video')].every(v=>v.paused)),'card clips stay still with reduced motion');await p.context().close();
  // H: offline cache
- const sw=fs.readFileSync(ROOT+'/sw.js','utf8');ok(/bitemate-v85/.test(sw),'cache bumped to v85');
+ const sw=fs.readFileSync(ROOT+'/sw.js','utf8');ok(/bitemate-v86/.test(sw),'cache bumped to v86');
  const files=[...sw.matchAll(/'(art\/chef\/[^']+)'/g)].map(m=>m[1]);ok(files.length>=10&&files.every(f=>fs.existsSync(ROOT+'/'+f)),'chef files are cached and exist ('+files.length+')');
+ // J: on the first open of the day the hello waits behind the splash, so you land on her, not on Today
+ {const ctx=await b.newContext({viewport:{width:402,height:874},serviceWorkers:'block'});await ctx.addInitScript(([d])=>{if(!sessionStorage.getItem('s2')){sessionStorage.setItem('s2','1');localStorage.setItem('kitchenbook',JSON.stringify(d));localStorage.removeItem('bm-moments')}},[D]);
+  const q=await ctx.newPage();await q.goto('http://localhost:8086/#today');await q.waitForTimeout(700);
+  const st=await q.evaluate(()=>({sp:!!document.getElementById('splash'),m:!!document.getElementById('chefMoment'),op:getComputedStyle(document.getElementById('chefMoment')||document.body).opacity}));
+  ok(st.sp&&st.m&&st.op==='1','hello is ready behind the splash');
+  await q.waitForFunction(()=>!document.getElementById('splash'),null,{timeout:15000});await q.waitForTimeout(150);
+  ok(await q.evaluate(()=>!!document.getElementById('chefMoment')),'splash reveals the chef, not Today');
+  ok(/Here.s your day\./.test(await q.$eval('#chefMoment .cm-h1',e=>e.textContent)),'heading is "Here\'s your day." (the splash already said hello)');await ctx.close()}
  // I: the service worker answers video byte ranges from the offline cache (Safari needs 206)
  {const ctx=await b.newContext({serviceWorkers:'allow'});const q=await ctx.newPage();await q.goto('http://localhost:8086/?nosplash');
   await q.evaluate(()=>navigator.serviceWorker.ready);await q.reload();await q.waitForTimeout(800);

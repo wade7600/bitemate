@@ -2736,8 +2736,8 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
    order changes, and rare full-screen moments (a once-a-day hello, all done for today, streak milestones). ===== */
 (function(){
   const css=`
-  #view .bento>.bx.chefv{grid-column:1/-1;display:flex!important;flex-direction:row!important;align-items:center;gap:12px;padding:10px 14px 10px 10px!important;background:var(--surface);box-shadow:0 1px 2px rgba(43,22,20,.05),0 10px 24px -16px rgba(43,22,20,.28)}
-  .chefv .cv-stage{all:unset;position:relative;flex:0 0 104px;height:104px;border-radius:22px;overflow:hidden;background:#FDF4EC url(art/chef/card-poster.webp) 50% 22%/122% auto no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #view .bento>.bx.chefv{grid-column:1/-1;display:flex!important;flex-direction:row!important;align-items:center;gap:12px;padding:8px 14px 8px 8px!important;background:var(--surface);box-shadow:0 1px 2px rgba(43,22,20,.05),0 10px 24px -16px rgba(43,22,20,.28)}
+  .chefv .cv-stage{all:unset;touch-action:manipulation;position:relative;flex:0 0 92px;height:92px;border-radius:22px;overflow:hidden;background:#FDF4EC url(art/chef/card-poster.webp) 50% 22%/122% auto no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .chefv .cv-stage:focus-visible{outline:3px solid #B35400;outline-offset:2px}
   .chefv .cv-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.18);transform-origin:50% 22%;opacity:0;transition:opacity .12s linear;pointer-events:none}
   .chefv .cv-stage video.on{opacity:1}
@@ -2751,17 +2751,23 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
   .chefv .cv-chip.late{color:#C9141C}.chefv .cv-chip.hot{color:#9A4700}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chefv .cv-chip.late{color:#FF7A7A}:root:not([data-theme="light"]) .chefv .cv-chip.hot{color:#F2A35E}}
   :root[data-theme="dark"] .chefv .cv-chip.late{color:#FF7A7A}:root[data-theme="dark"] .chefv .cv-chip.hot{color:#F2A35E}
-  @media (max-height:700px){.chefv .cv-stage{flex-basis:84px;height:84px}}
+  @media (max-height:700px){.chefv .cv-stage{flex-basis:76px;height:76px}}
   #chefMoment{position:fixed;inset:0;z-index:120;background:#FDF4EC;opacity:0;transition:opacity .3s ease;-webkit-tap-highlight-color:transparent}
   #chefMoment.in{opacity:1}
-  #chefMoment .cm-body{position:absolute;left:3%;width:94%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);aspect-ratio:9/16;max-height:calc(100% - env(safe-area-inset-top,0px) - 190px);left:50%;transform:translateX(-50%);width:auto}
+  #chefMoment .cm-body{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 132px);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);aspect-ratio:9/16;max-width:100%}
   #chefMoment .cm-body video,#chefMoment .cm-body img{width:100%;height:100%;display:block;object-fit:contain}
-  #chefMoment .cm-hd{position:absolute;left:22px;right:22px;top:calc(env(safe-area-inset-top,0px) + 34px);text-align:center;color:#2B1614;z-index:2}
+  #chefMoment .cm-hd{position:absolute;left:22px;right:22px;top:calc(env(safe-area-inset-top,0px) + 34px);text-align:center;color:#2B1614;z-index:3}
   #chefMoment .cm-h1{font-weight:800;font-size:36px;letter-spacing:-.03em;line-height:1.05}
   #chefMoment .cm-h2{margin-top:8px;font-size:16px;font-weight:600;color:#6E5650}
   #chefMoment .cm-h2 b{color:#1F7F52}
   .chefv video::-webkit-media-controls-start-playback-button,#chefMoment video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
-  #chefMoment .cm-tap{position:absolute;bottom:calc(4px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:13px;font-weight:700;color:#6E5650;z-index:2}`;
+  #cmFx{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden;perspective:600px}
+  #cmFx>*{position:absolute;left:0;top:0;will-change:transform}
+  #chefMoment .cm-fx{position:absolute;inset:0;overflow:hidden;perspective:600px;z-index:1;pointer-events:none}
+  #chefMoment .cm-fx>*{position:absolute;left:0;top:0;will-change:transform}
+  #cmFx .cf,#chefMoment .cf{width:8px;height:12px;border-radius:2px}
+  #cmFx .cc,#chefMoment .cc{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE28A,#F0B22E 55%,#C98A12);color:#7A4A00;font:900 15px/26px system-ui;text-align:center}
+  #chefMoment .cm-tap{position:absolute;bottom:calc(4px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:13px;font-weight:700;color:#6E5650;z-index:3}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const EXT=(()=>{try{const v=document.createElement('video');return v.canPlayType('video/mp4; codecs="avc1.4D401E"')?'mp4':v.canPlayType('video/webm; codecs="vp9"')?'webm':''}catch(e){return ''}})();
   const SRC=n=>`art/chef/${n}.${EXT}`;
@@ -2802,12 +2808,23 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
     if(w[0])a.push(`Heads up: ${w[0].name.toLowerCase()} is ${w[0].qty>0?'low':'out'}.`);
     return a}
   const lineFor=()=>{const a=lines();if(taps===0&&late().length&&!night())return a[0];const c=a.filter(x=>x!==lastLine);return c.length?c[Math.floor(R()*c.length)]:a[0]};
+  /* confetti: bursts out, then falls with gravity, tumbling in 3D */
+  const COLS=['#B35400','#1F7F52','#1F5C99','#F3B526','#E9894A','#C9141C'];
+  function fxLayer(){let l=document.getElementById('cmFx');if(!l){l=document.createElement('div');l.id='cmFx';l.setAttribute('aria-hidden','true');document.body.appendChild(l)}return l}
+  function confetti(x,y,n,o={}){
+    if(still()||!window.gsap)return;const L=o.layer||fxLayer();
+    for(let i=0;i<n;i++){const coin=o.coins&&i%5===0,e=document.createElement('div');e.className=coin?'cc':'cf';if(coin)e.textContent='\u20b5';else e.style.background=COLS[i%COLS.length];L.appendChild(e);
+      const a=(o.a0??-160)+R()*((o.a1??-20)-(o.a0??-160)),sp=rr(o.s0||90,o.s1||170),life=rr(o.l0||1.2,o.l1||1.7),t1=life*.32;
+      gsap.set(e,{x,y});const tl=gsap.timeline({onComplete:()=>e.remove()});
+      tl.to(e,{x:x+Math.cos(a*Math.PI/180)*sp,y:y+Math.sin(a*Math.PI/180)*sp,duration:t1,ease:'power3.out'})
+        .to(e,{y:`+=${(o.fall||110)+R()*50}`,x:`+=${rr(-18,18)}`,duration:life-t1,ease:'power2.in'}).to(e,{opacity:0,duration:.25},life-.25);
+      gsap.to(e,coin?{rotationY:rr(540,900),duration:life,ease:'none'}:{rotationX:rr(360,720),rotation:rr(-200,200),duration:life,ease:'none'})}}
   /* the card */
   let tok=0,root,vids,cur=0,busy=false,live=false,onScreen=true,sig='',hold=false,lastTouch=0,shownAt=Date.now(),timer=0,pendingDone=false;
   function play(name,then){
     if(!vids)return;const my=++tok,nx=vids[1-cur],pv=vids[cur];
     if(still()){busy=false;return}
-    nx.loop=!then;nx.onended=then?()=>{busy=false;then()}:null;
+    nx.loop=!then;nx.onended=then?()=>{busy=false;then()}:null;nx.defaultPlaybackRate=nx.playbackRate=name==='card-talk'?1.25:1;
     if(!nx.src.endsWith(SRC(name).split('/').pop())||nx.loop!==!then){nx.src=SRC(name)}try{nx.currentTime=0}catch(e){}
     const p=nx.play();(p&&p.then?p:Promise.resolve()).then(()=>{if(my!==tok)return;nx.classList.add('on');pv.classList.remove('on');setTimeout(()=>{if(!pv.classList.contains('on'))pv.pause()},160);cur=1-cur}).catch(e=>{if(my!==tok)return;busy=false;if(e&&e.name==='NotAllowedError'){blocked=true;clearTimeout(timer)}});
   }
@@ -2825,9 +2842,33 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
     root=document.createElement('div');root.className='bx full chefv';
     root.innerHTML=`<button class="cv-stage" type="button" aria-label="Chef. Tap for another note."><video muted playsinline preload="auto" aria-hidden="true"></video><video muted playsinline preload="none" aria-hidden="true"></video></button><div class="cv-say"><div class="cv-bub"><p class="cv-t" aria-hidden="true"></p><span class="cv-sr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></span></div><div class="cv-meta"></div></div>`;
     vids=[...root.querySelectorAll('video')];
-    root.querySelector('.cv-stage').addEventListener('click',()=>{taps++;if(busy&&!still())return;react('laugh',lineFor())});
+    root.querySelector('.cv-stage').addEventListener('click',()=>{taps++;if(tapT){clearTimeout(tapT);tapT=0;return tickle()}tapT=setTimeout(()=>{tapT=0;single()},260)});
     if('IntersectionObserver' in window)new IntersectionObserver(es=>{onScreen=es[0].isIntersecting;sync()}).observe(root);
   }
+  /* taps: a single tap tells a food joke (now and then a wave or a wink), a double tap tickles her */
+  const JOKES=[['Why did the jollof go to school?','To get a little more seasoned!'],['Why don\u2019t eggs tell jokes?','They\u2019d crack each other up!'],
+    ['Why did the tomato turn red?','It saw the salad dressing!'],['What do you call a fake noodle?','An impasta!'],['Why was the pot so calm?','It knows how to let off steam.'],
+    ['Why do plantains never get lonely?','They hang out in bunches!'],['What did the stew say to the rice?','Don\u2019t worry, I\u2019ve got you covered.'],
+    ['Why did the onion leave the party?','Everyone ended up in tears.'],['Why was the chef arrested?','She was caught beating the eggs!'],
+    ['Why did the banana see a doctor?','It wasn\u2019t peeling well.'],['Why did the waakye bring a ladder?','To get to the top of the menu!'],
+    ['Why did the pepper wear a jacket?','It was feeling a little chilli.'],['Why won\u2019t the fish fight?','It doesn\u2019t want to get battered.'],
+    ['What do you call a groundnut in space?','An astro-nut!'],['Why did the egg hide?','It was a little chicken.'],['What did the lettuce tell the celery?','Quit stalking me!'],
+    ['Why was the soup so rich?','It had plenty of stock.'],['Why did the cookie see a doctor?','It was feeling crumby.'],
+    ['What did the grape do when it got squashed?','It let out a little wine.'],['Why did the kenkey keep to itself?','It was all wrapped up in its own thoughts.'],
+    ['How do you fix a broken pizza?','With tomato paste!'],['Why don\u2019t chefs panic?','We\u2019ve seen things boil over before.']];
+  const TICKLE=['Hehe, stop it! That tickles!','Okay okay, I\u2019m ticklish!','Chef! Not the apron!','Hahaha, no fair!','Stop, or I\u2019ll drop the jollof!'];
+  const WAVE=['Hi Chef! I\u2019m right here.','Hey you. Need anything?'],WINK=['Psst. You\u2019re doing great.','Our secret: you\u2019re the best cook here.'];
+  let tapT=0,jokeT=0,restoreT=0;
+  const pickNo=a=>{const c=a.filter(x=>x!==lastLine);return c[Math.floor(R()*c.length)]||a[0]};
+  function nextJoke(){let told=(mem().jk||[]).filter(i=>i<JOKES.length);if(told.length>=JOKES.length)told=[];
+    const left=JOKES.map((_,i)=>i).filter(i=>!told.includes(i)),i=left[Math.floor(R()*left.length)];memSet(m=>{m.jk=[...told,i]});return JOKES[i]}
+  function backLater(line){clearTimeout(restoreT);restoreT=setTimeout(()=>{if(lastLine===line&&!busy)say(lineFor())},7000)}
+  function stopJoke(){clearTimeout(jokeT);jokeT=0}
+  function tickle(){stopJoke();const l=pickNo(TICKLE);react('tickle',l);backLater(l)}
+  function single(){stopJoke();
+    if(R()<.25){const k=R()<.5?'wave':'wink',l=pickNo(k==='wave'?WAVE:WINK);react(k,l);return backLater(l)}
+    const j=nextJoke(),punch=()=>{jokeT=0;react('laugh',j[1]);backLater(j[1])};
+    say(j[0]);if(still()||!live){jokeT=setTimeout(punch,2600);return}busy=true;play('card-talk',punch)}
   /* idle surprises: a shuffle bag, never while she's busy, paused when unseen */
   let bag=[];
   function schedule(firstOne){clearTimeout(timer);const on=Date.now()-shownAt;
@@ -2851,11 +2892,11 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
   const queue=[],seenPay=new Set();
   try{(S.orders||[]).forEach(o=>payList(o).forEach(x=>x.id&&seenPay.add(x.id)))}catch(e){}
   function onEvent(ev){
-    const o=ev.o;
+    const o=ev.o;stopJoke();clearTimeout(restoreT);
     if(ev.t==='undo'){pendingDone=false;return say('No problem, it\u2019s back where it was.')}
     if(ev.t==='paid')return react('wink',`${fmt(ev.amt)} in from ${first(o.customer)}. Nice.`);
     if(ev.to==='Preparing')return say(`On it. ${first(o.customer)}\u2019s ${dish(o)} is in the pot.`);
-    if(ev.to==='Ready'){const nx=toCook()[0];return react('cheer',nx?`One down! ${first(nx.customer)} is next.`:`That\u2019s the last one cooked! ${readyN()} ready to go out.`)}
+    if(ev.to==='Ready'){const nx=toCook()[0];if(root){const r=root.querySelector('.cv-stage').getBoundingClientRect();setTimeout(()=>confetti(r.left+r.width/2,r.top+r.height*.35,16,{a0:-170,a1:-10,s0:60,s1:130,fall:90}),150)}return react('cheer',nx?`One down! ${first(nx.customer)} is next.`:`That\u2019s the last one cooked! ${readyN()} ready to go out.`)}
     if(ev.to==='Delivered'){
       if(!open().length&&mem().done!==td()){pendingDone=true;say('That\u2019s everything out. Well done, Chef.');return afterToast(()=>pendingDone&&moment('done'))}
       const ow=owedOf(o);say(`${first(o.customer)}\u2019s order is out.${ow>0?` Still owes ${fmt(ow)}.`:''}`)}
@@ -2874,30 +2915,40 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
   /* full-screen moments: rare and earned */
   function autoMoments(){
     const m=mem(),d=td();if(m.greet===d||document.getElementById('chefMoment'))return;
-    if(document.getElementById('splash')){if(!autoMoments.w){autoMoments.w=1;document.addEventListener('bm-launched',()=>setTimeout(autoMoments,350),{once:true})}return}
+    const staged=!!document.getElementById('splash');
     memSet(x=>{x.greet=d});const n=streak(),MS=[3,7,14,30,60,100,200,365];
-    if(MS.includes(n)&&!(m.ms||{})[n]){memSet(x=>{x.ms=x.ms||{};x.ms[n]=d});return moment('streak',n)}
-    if(hour()>=5&&hour()<22)moment('greet')}
-  function moment(kind,n){
+    if(MS.includes(n)&&!(m.ms||{})[n]){memSet(x=>{x.ms=x.ms||{};x.ms[n]=d});return moment('streak',n,staged)}
+    if(hour()>=5&&hour()<22)moment('greet',0,staged)}
+  function moment(kind,n,staged){
     if(document.getElementById('chefMoment'))return;pendingDone=false;hold=true;
     if(kind==='done')memSet(x=>{x.done=td()});
     const w=document.createElement('div');w.id='chefMoment';w.setAttribute('role','status');w.setAttribute('aria-live','polite');
     const h=hour(),hi=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Chef.';
     const got=O().reduce((t,o)=>t+(o.payments||[]).filter(p=>String(p.date||'').slice(0,10)===td()).reduce((a,p)=>a+num(p.amount),0),0);
     const bits=[late().length?late().length+' late':'',dueT().length?dueT().length+' due today':'',lowL().length?lowL().length+' running low':''].filter(Boolean);
-    const h1=kind==='done'?'All done for today.':kind==='streak'?`${n}-day streak.`:hi;
+    const h1=kind==='done'?'All done for today.':kind==='streak'?`${n}-day streak.`:staged?'Here\u2019s your day.':hi;
     const h2=kind==='done'?(got>0?`<b>${esc(fmt(got))}</b> collected today`:owed()>0?`${esc(fmt(owed()))} still to collect`:'Everything is paid for')
       :kind==='streak'?`${n} days in a row with BiteMATE.`:(bits.length?esc(bits.join(' \u00b7 ')):'Nothing needs you yet. Enjoy the calm.');
     const clip=kind==='greet'?'full-greet':'full-celebrate',q=still();
-    w.innerHTML=`<div class="cm-hd"><div class="cm-h1">${h1}</div><div class="cm-h2">${h2}</div></div><div class="cm-body" aria-hidden="true">${q?'<img src="art/chef/full-poster.webp" alt="">':`<video muted playsinline autoplay poster="art/chef/full-poster.webp" src="${SRC(clip)}"></video>`}</div><div class="cm-tap">Tap to continue</div>`;
-    document.body.appendChild(w);sync();requestAnimationFrame(()=>w.classList.add('in'));
-    if(!q&&window.gsap)gsap.fromTo(w.querySelectorAll('.cm-h1,.cm-h2'),{opacity:0,y:14},{opacity:1,y:0,duration:.45,stagger:.1,delay:.2,ease:'power3.out'});
-    let canClose=false;setTimeout(()=>canClose=true,300);
+    w.innerHTML=`<div class="cm-fx" aria-hidden="true"></div><div class="cm-hd"><div class="cm-h1">${h1}</div><div class="cm-h2">${h2}</div></div><div class="cm-body" aria-hidden="true">${q?'<img src="art/chef/full-poster.webp" alt="">':`<video muted playsinline ${staged?'preload="auto"':'autoplay'} poster="art/chef/full-poster.webp" src="${SRC(clip)}"></video>`}</div><div class="cm-tap">Tap to continue</div>`;
+    document.body.appendChild(w);sync();
+    let canClose=false;
     const close=()=>{if(w.dataset.c)return;w.dataset.c='1';w.style.pointerEvents='none';w.classList.remove('in');
       setTimeout(()=>{w.remove();hold=false;sync();if(root)say(kind==='done'?'Take a breath, Chef. You earned it.':lineFor())},320)};
-    const v=w.querySelector('video');if(v){v.onended=()=>setTimeout(close,300);v.play&&v.play().catch(()=>setTimeout(close,2600))}else setTimeout(close,2600);
-    setTimeout(close,9000);w.addEventListener('click',()=>canClose&&close());
+    function go(){setTimeout(()=>canClose=true,300);
+      if(kind!=='greet')setTimeout(()=>{const r=w.querySelector('.cm-body').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.3,big={a0:-155,a1:-25,s0:240,s1:420,l0:2.2,l1:2.8,fall:innerHeight*.6,coins:kind==='done',layer:w.querySelector('.cm-fx')};confetti(x,y,22,big);setTimeout(()=>confetti(x,y,18,{...big,a0:-165,a1:-15}),220)},1700);
+      const v=w.querySelector('video');if(v){v.onended=()=>setTimeout(close,300);const p=v.play&&v.play();p&&p.catch&&p.catch(()=>setTimeout(close,2600))}else setTimeout(close,2600);
+      setTimeout(close,9000)}
+    w.addEventListener('click',()=>canClose&&close());
+    if(staged){w.style.transition='none';w.classList.add('in');document.addEventListener('bm-launched',()=>{w.style.transition='';go()},{once:true})}
+    else{requestAnimationFrame(()=>w.classList.add('in'));if(!q&&window.gsap)gsap.fromTo(w.querySelectorAll('.cm-h1,.cm-h2'),{opacity:0,y:14},{opacity:1,y:0,duration:.45,stagger:.1,delay:.2,ease:'power3.out'});go()}
   }
+  /* the Mark Ready button itself pops the moment it's pressed */
+  let down=null;
+  addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}},{capture:true,passive:true});
+  addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('button[data-act="next-status"]');
+    if(!b||b.closest('#sheet')||!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>12||!/Ready/.test(b.textContent)||b.dataset.busy)return;
+    const r=b.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,12,{a0:-165,a1:-15,s0:70,s1:140,fall:100})},{capture:true,passive:true});
   /* wiring */
   const omr=microAfterRender;
   microAfterRender=function(){
