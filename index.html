@@ -2731,4 +2731,182 @@ function syncTheme(){const sp=document.getElementById('splash'),up=sp&&!sp.class
   [document.documentElement,document.body].forEach(e=>e.style.setProperty('background-color',c,'important'))}
 (function(){const o=microAfterRender;microAfterRender=function(){o();syncTheme()}})();
 document.addEventListener('bm-launched',syncTheme);syncTheme();
+
+/* ===== v85: chef moments. Short Runway clips of the Bitecraft chef: a living Today card, reactions to real
+   order changes, and rare full-screen moments (a once-a-day hello, all done for today, streak milestones). ===== */
+(function(){
+  const css=`
+  #view .bento>.bx.chefv{grid-column:1/-1;display:flex!important;flex-direction:row!important;align-items:center;gap:12px;padding:10px 14px 10px 10px!important;background:var(--surface);box-shadow:0 1px 2px rgba(43,22,20,.05),0 10px 24px -16px rgba(43,22,20,.28)}
+  .chefv .cv-stage{all:unset;position:relative;flex:0 0 104px;height:104px;border-radius:22px;overflow:hidden;background:#FDF4EC url(art/chef/card-poster.webp) 50% 22%/122% auto no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .chefv .cv-stage:focus-visible{outline:3px solid #B35400;outline-offset:2px}
+  .chefv .cv-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.18);transform-origin:50% 22%;opacity:0;transition:opacity .12s linear;pointer-events:none}
+  .chefv .cv-stage video.on{opacity:1}
+  .chefv .cv-say{flex:1;min-width:0}
+  .chefv .cv-bub{background:color-mix(in srgb,#B35400 9%,var(--surface));border-radius:16px 16px 16px 6px;padding:9px 12px 10px}
+  .chefv .cv-t{margin:0;font-weight:800;font-size:15px;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .chefv .cv-t span{display:inline-block}
+  .chefv .cv-meta{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .chefv .cv-meta:empty{display:none}
+  .chefv .cv-chip{font-size:12.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--surface);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+  .chefv .cv-chip.late{color:#C9141C}.chefv .cv-chip.hot{color:#9A4700}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chefv .cv-chip.late{color:#FF7A7A}:root:not([data-theme="light"]) .chefv .cv-chip.hot{color:#F2A35E}}
+  :root[data-theme="dark"] .chefv .cv-chip.late{color:#FF7A7A}:root[data-theme="dark"] .chefv .cv-chip.hot{color:#F2A35E}
+  @media (max-height:700px){.chefv .cv-stage{flex-basis:84px;height:84px}}
+  #chefMoment{position:fixed;inset:0;z-index:120;background:#FDF4EC;opacity:0;transition:opacity .3s ease;-webkit-tap-highlight-color:transparent}
+  #chefMoment.in{opacity:1}
+  #chefMoment .cm-body{position:absolute;left:3%;width:94%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);aspect-ratio:9/16;max-height:calc(100% - env(safe-area-inset-top,0px) - 190px);left:50%;transform:translateX(-50%);width:auto}
+  #chefMoment .cm-body video,#chefMoment .cm-body img{width:100%;height:100%;display:block;object-fit:contain}
+  #chefMoment .cm-hd{position:absolute;left:22px;right:22px;top:calc(env(safe-area-inset-top,0px) + 34px);text-align:center;color:#2B1614;z-index:2}
+  #chefMoment .cm-h1{font-weight:800;font-size:36px;letter-spacing:-.03em;line-height:1.05}
+  #chefMoment .cm-h2{margin-top:8px;font-size:16px;font-weight:600;color:#6E5650}
+  #chefMoment .cm-h2 b{color:#1F7F52}
+  .chefv video::-webkit-media-controls-start-playback-button,#chefMoment video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+  #chefMoment .cm-tap{position:absolute;bottom:calc(4px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:13px;font-weight:700;color:#6E5650;z-index:2}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const EXT=(()=>{try{const v=document.createElement('video');return v.canPlayType('video/mp4; codecs="avc1.4D401E"')?'mp4':v.canPlayType('video/webm; codecs="vp9"')?'webm':''}catch(e){return ''}})();
+  const SRC=n=>`art/chef/${n}.${EXT}`;
+  let blocked=false;
+  const still=()=>{try{if(calm())return true}catch(e){}return blocked||!EXT||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
+  const R=Math.random,rr=(a,b)=>a+R()*(b-a);
+  /* data: the app's own rules, so every number matches the Today header */
+  const td=()=>todayISO(),O=()=>S.orders||[];
+  const open=()=>O().filter(o=>o.status!=='Delivered'),late=()=>open().filter(o=>o.due&&o.due<td()),dueT=()=>open().filter(o=>o.due===td());
+  const toCook=()=>O().filter(o=>o.status==='New'||o.status==='Preparing').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
+  const readyN=()=>O().filter(o=>o.status==='Ready').length,owed=()=>O().reduce((t,o)=>t+owedOf(o),0);
+  const lowL=()=>{try{return lows()}catch(e){return []}};
+  const onList=s=>(S.shop||[]).some(h=>!h.done&&(h.stockId===s.id||String(h.name).toLowerCase()===String(s.name).toLowerCase()));
+  const first=n=>String(n||'').trim().split(/\s+/)[0]||'Your customer';
+  const dish=o=>{const w=String(o.items||'order').replace(/\s*x\d+\s*$/i,'').split(',')[0].trim().split(/\s+/);return w.slice(0,3).join(' ').toLowerCase()};
+  const pl=(n,w)=>n+' '+w+(n===1?'':'s'),hour=()=>new Date().getHours(),night=()=>(hour()>=22||hour()<5)&&!late().length;
+  const need=()=>late().length+dueT().length+lowL().length;
+  const MK='bm-moments',mem=()=>{try{return JSON.parse(localStorage.getItem(MK))||{}}catch(e){return {}}};
+  const memSet=f=>{const m=mem();f(m);try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}};
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  function streak(){ // days in a row she used BiteMATE; one rest day a week doesn't break it
+    const set=new Set([...(mem().days||[]),...O().flatMap(o=>[o.created,...(o.payments||[]).map(p=>p.date)]).filter(Boolean).map(s=>String(s).slice(0,10))]);
+    const d=new Date();if(!set.has(iso(d)))d.setDate(d.getDate()-1);let n=0,rest=-99;
+    for(let k=0;k<800;k++){const s=iso(d);if(set.has(s))n++;else{const p=new Date(d);p.setDate(p.getDate()-1);if(n&&k-rest>=7&&set.has(iso(p)))rest=k;else break}d.setDate(d.getDate()-1)}
+    return n}
+  /* what she says: short, true, useful */
+  let lastLine='',taps=0;
+  function lines(){
+    if(night())return ['Kitchen\u2019s closed. Rest up, Chef.','Feet up. Tomorrow we cook.'];
+    const op=open(),c=toCook(),l=late(),w=lowL(),ow=owed(),a=[];
+    if(!op.length){a.push('All caught up. Nothing is waiting on you.','Quiet kitchen. Good time to share today\u2019s menu.','When an order comes in, I\u2019ll keep count.');
+      if(w[0])a.push(onList(w[0])?`${w[0].name} is on your shopping list.`:`${w[0].name} is ${w[0].qty>0?'running low':'out'}. Add it to shopping?`);
+      if(ow>0)a.push(`${fmt(ow)} still to collect. Worth a nudge?`);return a}
+    if(l[0])a.push(`${first(l[0].customer)}\u2019s ${dish(l[0])} is late. Let\u2019s go!`);
+    if(c.length)a.push(`${pl(c.length,'order')} in the pot${readyN()?`, ${readyN()} ready to go out`:''}.`,`Next up: ${first(c[0].customer)}\u2019s ${dish(c[0])}.`);else a.push(`All cooked. ${readyN()} ready to go out.`);
+    if(dueT().length)a.push(`${dueT().length} due today. We\u2019ve got this.`);
+    if(ow>0)a.push(`${fmt(ow)} still to collect. I\u2019m keeping count.`);
+    if(w[0])a.push(`Heads up: ${w[0].name.toLowerCase()} is ${w[0].qty>0?'low':'out'}.`);
+    return a}
+  const lineFor=()=>{const a=lines();if(taps===0&&late().length&&!night())return a[0];const c=a.filter(x=>x!==lastLine);return c.length?c[Math.floor(R()*c.length)]:a[0]};
+  /* the card */
+  let tok=0,root,vids,cur=0,busy=false,live=false,onScreen=true,sig='',hold=false,lastTouch=0,shownAt=Date.now(),timer=0,pendingDone=false;
+  function play(name,then){
+    if(!vids)return;const my=++tok,nx=vids[1-cur],pv=vids[cur];
+    if(still()){busy=false;return}
+    nx.loop=!then;nx.onended=then?()=>{busy=false;then()}:null;
+    if(!nx.src.endsWith(SRC(name).split('/').pop())||nx.loop!==!then){nx.src=SRC(name)}try{nx.currentTime=0}catch(e){}
+    const p=nx.play();(p&&p.then?p:Promise.resolve()).then(()=>{if(my!==tok)return;nx.classList.add('on');pv.classList.remove('on');setTimeout(()=>{if(!pv.classList.contains('on'))pv.pause()},160);cur=1-cur}).catch(e=>{if(my!==tok)return;busy=false;if(e&&e.name==='NotAllowedError'){blocked=true;clearTimeout(timer)}});
+  }
+  const idle=()=>{busy=false;if(live)play('card-idle')};
+  function react(clip,line){if(line)say(line);if(still()||!live)return;busy=true;play('card-'+clip,idle)}
+  function say(t,quietly){
+    if(!root)return;lastLine=t;const el=root.querySelector('.cv-t');el.textContent='';
+    t.split(' ').forEach((w,i)=>{if(i)el.append(' ');const s=document.createElement('span');s.textContent=w;el.append(s)});
+    root.querySelector('.cv-sr').textContent=t;
+    if(!quietly&&!still()&&window.gsap)gsap.fromTo(el.children,{opacity:0,y:5},{opacity:1,y:0,duration:.3,stagger:.05,ease:'power2.out'});
+  }
+  function chips(){const n=streak(),l=late().length,c=open().length;
+    return (n>=2?`<span class="cv-chip hot">\ud83d\udd25 ${n}-day streak</span>`:'')+(l?`<span class="cv-chip late">${l} late</span>`:c?`<span class="cv-chip">${c} to cook</span>`:'')}
+  function create(){
+    root=document.createElement('div');root.className='bx full chefv';
+    root.innerHTML=`<button class="cv-stage" type="button" aria-label="Chef. Tap for another note."><video muted playsinline preload="auto" aria-hidden="true"></video><video muted playsinline preload="none" aria-hidden="true"></video></button><div class="cv-say"><div class="cv-bub"><p class="cv-t" aria-hidden="true"></p><span class="cv-sr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></span></div><div class="cv-meta"></div></div>`;
+    vids=[...root.querySelectorAll('video')];
+    root.querySelector('.cv-stage').addEventListener('click',()=>{taps++;if(busy&&!still())return;react('laugh',lineFor())});
+    if('IntersectionObserver' in window)new IntersectionObserver(es=>{onScreen=es[0].isIntersecting;sync()}).observe(root);
+  }
+  /* idle surprises: a shuffle bag, never while she's busy, paused when unseen */
+  let bag=[];
+  function schedule(firstOne){clearTimeout(timer);const on=Date.now()-shownAt;
+    timer=setTimeout(()=>{if(live&&!busy&&Date.now()-lastTouch>12000&&!document.getElementById('chefMoment')){
+      if(!bag.length)bag=['wink','think','wave'].sort(()=>R()-.5);const s=bag.shift();react(s,s==='think'?lineFor():null)}schedule()},
+      (firstOne?rr(8,12):on>120000?rr(45,75):rr(20,35))*1000)}
+  function sync(){
+    const want=!!root&&document.body.contains(root)&&!document.hidden&&onScreen&&!document.getElementById('chefMoment');
+    if(want===live)return;live=want;
+    if(want){shownAt=Date.now();if(!still())idle();schedule(true)}else{clearTimeout(timer);vids&&vids.forEach(v=>v.pause())}
+  }
+  ['pointerdown','scroll','keydown'].forEach(t=>addEventListener(t,()=>{lastTouch=Date.now()},{capture:true,passive:true}));
+  document.addEventListener('visibilitychange',sync);
+  function refresh(fromEvent){
+    if(still()&&vids){tok++;vids.forEach(v=>{v.pause();v.classList.remove('on')});busy=false}
+    root.querySelector('.cv-meta').innerHTML=chips();
+    const s=[open().length,late().length,toCook().length,Math.round(owed()),night()].join('|');
+    if(s!==sig){const firstTime=!sig;sig=s;if(!fromEvent&&!hold)say(lineFor(),!firstTime)}
+  }
+  /* reactions to real order changes */
+  const queue=[],seenPay=new Set();
+  try{(S.orders||[]).forEach(o=>payList(o).forEach(x=>x.id&&seenPay.add(x.id)))}catch(e){}
+  function onEvent(ev){
+    const o=ev.o;
+    if(ev.t==='undo'){pendingDone=false;return say('No problem, it\u2019s back where it was.')}
+    if(ev.t==='paid')return react('wink',`${fmt(ev.amt)} in from ${first(o.customer)}. Nice.`);
+    if(ev.to==='Preparing')return say(`On it. ${first(o.customer)}\u2019s ${dish(o)} is in the pot.`);
+    if(ev.to==='Ready'){const nx=toCook()[0];return react('cheer',nx?`One down! ${first(nx.customer)} is next.`:`That\u2019s the last one cooked! ${readyN()} ready to go out.`)}
+    if(ev.to==='Delivered'){
+      if(!open().length&&mem().done!==td()){pendingDone=true;say('That\u2019s everything out. Well done, Chef.');return afterToast(()=>pendingDone&&moment('done'))}
+      const ow=owedOf(o);say(`${first(o.customer)}\u2019s order is out.${ow>0?` Still owes ${fmt(ow)}.`:''}`)}
+  }
+  function afterToast(fn){const t0=Date.now();setTimeout(function chk(){if((!document.querySelector('.toast')||Date.now()-t0>9000)&&Date.now()-lastTouch>700)fn();else setTimeout(chk,300)},500)}
+  const op=store.put;
+  store.put=function(col,obj){
+    let ev=null;
+    if(col==='orders'&&obj&&obj.id){const prev=(S.orders||[]).find(x=>x.id===obj.id);
+      if(prev){const a=STAGES.indexOf(prev.status),b=STAGES.indexOf(obj.status);if(b>a)ev={t:'stage',to:obj.status,o:obj};else if(b<a)ev={t:'undo',o:obj};
+        const pa=paidOf(prev),pb=paidOf(obj),fresh=payList(obj).filter(x=>!payList(prev).some(y=>y.id===x.id));
+        if(!ev&&pb>pa+.001&&fresh.length&&!fresh.some(x=>x.id&&seenPay.has(x.id)))ev={t:'paid',amt:pb-pa,o:obj}}
+      payList(obj).forEach(x=>x.id&&seenPay.add(x.id))}
+    memSet(m=>{m.days=[...new Set([...(m.days||[]),td()])].slice(-120)});
+    if(ev)queue.push(ev);const r=op.apply(this,arguments);while(queue.length)onEvent(queue.shift());return r};
+  /* full-screen moments: rare and earned */
+  function autoMoments(){
+    const m=mem(),d=td();if(m.greet===d||document.getElementById('chefMoment'))return;
+    if(document.getElementById('splash')){if(!autoMoments.w){autoMoments.w=1;document.addEventListener('bm-launched',()=>setTimeout(autoMoments,350),{once:true})}return}
+    memSet(x=>{x.greet=d});const n=streak(),MS=[3,7,14,30,60,100,200,365];
+    if(MS.includes(n)&&!(m.ms||{})[n]){memSet(x=>{x.ms=x.ms||{};x.ms[n]=d});return moment('streak',n)}
+    if(hour()>=5&&hour()<22)moment('greet')}
+  function moment(kind,n){
+    if(document.getElementById('chefMoment'))return;pendingDone=false;hold=true;
+    if(kind==='done')memSet(x=>{x.done=td()});
+    const w=document.createElement('div');w.id='chefMoment';w.setAttribute('role','status');w.setAttribute('aria-live','polite');
+    const h=hour(),hi=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Chef.';
+    const got=O().reduce((t,o)=>t+(o.payments||[]).filter(p=>String(p.date||'').slice(0,10)===td()).reduce((a,p)=>a+num(p.amount),0),0);
+    const bits=[late().length?late().length+' late':'',dueT().length?dueT().length+' due today':'',lowL().length?lowL().length+' running low':''].filter(Boolean);
+    const h1=kind==='done'?'All done for today.':kind==='streak'?`${n}-day streak.`:hi;
+    const h2=kind==='done'?(got>0?`<b>${esc(fmt(got))}</b> collected today`:owed()>0?`${esc(fmt(owed()))} still to collect`:'Everything is paid for')
+      :kind==='streak'?`${n} days in a row with BiteMATE.`:(bits.length?esc(bits.join(' \u00b7 ')):'Nothing needs you yet. Enjoy the calm.');
+    const clip=kind==='greet'?'full-greet':'full-celebrate',q=still();
+    w.innerHTML=`<div class="cm-hd"><div class="cm-h1">${h1}</div><div class="cm-h2">${h2}</div></div><div class="cm-body" aria-hidden="true">${q?'<img src="art/chef/full-poster.webp" alt="">':`<video muted playsinline autoplay poster="art/chef/full-poster.webp" src="${SRC(clip)}"></video>`}</div><div class="cm-tap">Tap to continue</div>`;
+    document.body.appendChild(w);sync();requestAnimationFrame(()=>w.classList.add('in'));
+    if(!q&&window.gsap)gsap.fromTo(w.querySelectorAll('.cm-h1,.cm-h2'),{opacity:0,y:14},{opacity:1,y:0,duration:.45,stagger:.1,delay:.2,ease:'power3.out'});
+    let canClose=false;setTimeout(()=>canClose=true,300);
+    const close=()=>{if(w.dataset.c)return;w.dataset.c='1';w.style.pointerEvents='none';w.classList.remove('in');
+      setTimeout(()=>{w.remove();hold=false;sync();if(root)say(kind==='done'?'Take a breath, Chef. You earned it.':lineFor())},320)};
+    const v=w.querySelector('video');if(v){v.onended=()=>setTimeout(close,300);v.play&&v.play().catch(()=>setTimeout(close,2600))}else setTimeout(close,2600);
+    setTimeout(close,9000);w.addEventListener('click',()=>canClose&&close());
+  }
+  /* wiring */
+  const omr=microAfterRender;
+  microAfterRender=function(){
+    omr();try{setBadge(need())}catch(e){}
+    const b=document.querySelector('#view .bento'),onToday=(location.hash.slice(1)||'today')==='today';
+    if(!onToday||!b){sync();return}
+    if(!root)create();if(root.parentNode!==b)b.prepend(root);
+    autoMoments();refresh(queue.length>0);sync()};
+  window.chefMoment=moment;
+  if(document.querySelector('#view .bento'))microAfterRender();
+})();
 </script></body></html>

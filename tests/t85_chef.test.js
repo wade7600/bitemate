@@ -1,0 +1,48 @@
+// v85 chef moments: run with `node tests/t85_chef.test.js` while the repo root is served on :8086
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const D=require('./seed.js');
+const ROOT=path.join(__dirname,'..');let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+async function page(b,{mem=null,reduce=false}={}){const ctx=await b.newContext({viewport:{width:402,height:874},serviceWorkers:'block',isMobile:true,hasTouch:true,reducedMotion:reduce?'reduce':'no-preference'});
+  await ctx.addInitScript(([d,m])=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');sessionStorage.setItem('nosplash','1');localStorage.setItem('kitchenbook',JSON.stringify(d));if(m)localStorage.setItem('bm-moments',JSON.stringify(m));else localStorage.removeItem('bm-moments')}
+    const t=new Date('2026-12-20T10:30:00').getTime(),d0=Date.now(),OD=Date;window.Date=class extends OD{constructor(...x){super(...(x.length?x:[t+(OD.now()-d0)]))}static now(){return t+(OD.now()-d0)}}},[D,mem]);
+  const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text())});
+  await p.goto('http://localhost:8086/?nosplash#today');await p.waitForTimeout(1800);return p}
+const txt=p=>p.$eval('.chefv .cv-t',e=>e.textContent).catch(()=>'');
+const src=p=>p.$eval('.chefv video.on',e=>e.currentSrc||e.src).catch(()=>'');
+(async()=>{const b=await chromium.launch();
+ // A + B: greeting once a day, card renders
+ let p=await page(b);
+ ok(await p.$('#chefMoment'),'greeting shows on the first open of the day');
+ const hd=await p.$eval('#chefMoment',e=>e.textContent).catch(()=>'');ok(/Good morning, Chef\./.test(hd)&&/1 late/.test(hd),'greeting uses the header counts: '+hd.replace(/\s+/g,' ').slice(0,80));
+ await p.waitForTimeout(400);await p.tap('#chefMoment',{force:true});await p.waitForTimeout(800);ok(!(await p.$('#chefMoment')),'greeting closes on tap');
+ ok(await p.$eval('#view .bento',e=>e.firstElementChild.classList.contains('chefv')).catch(()=>false),'chef card is first in the Today bento');
+ await p.waitForTimeout(600);const t0=await txt(p);ok(t0.length>5,'bubble has a line: '+t0);ok(/card-idle\.(webm|mp4)/.test(await src(p)),'idle clip plays');
+ // C: tap
+ await p.tap('.chefv .cv-stage');await p.waitForTimeout(900);ok(/card-laugh/.test(await src(p)),'tap plays the laugh clip');ok((await txt(p))!==t0,'tap gives a new line');
+ // D: Mark Ready
+ await p.waitForTimeout(5000);const nx=await p.$('.bento .nx');await nx.tap();await p.waitForTimeout(1600);
+ ok(/One down! Esi is next\./.test(await txt(p)),'Mark Ready line: '+await txt(p));ok(/card-cheer/.test(await src(p)),'Mark Ready plays the cheer clip');
+ // G: other tab pauses
+ await p.evaluate(()=>location.hash='#orders');await p.waitForTimeout(800);ok(await p.evaluate(()=>[...document.querySelectorAll('.chefv video')].every(v=>v.paused)),'clips pause off the Today tab');
+ ok(p.errs.length===0,'no console errors: '+p.errs.join(' | '));
+ // second open the same day: no greeting
+ await p.reload();await p.waitForTimeout(1800);ok(!(await p.$('#chefMoment')),'no second greeting the same day');await p.context().close();
+ // E: all done, after the Undo toast
+ p=await page(b,{mem:{greet:'2026-12-20'}});
+ for(let i=0;i<9;i++){const n=await p.$('.bento .nx');if(!n)break;await n.tap();await p.waitForTimeout(900)}
+ ok(!(await p.$('#chefMoment')),'all-done waits while the Undo toast is up');
+ await p.waitForTimeout(7500);const dn=await p.$eval('#chefMoment',e=>e.textContent).catch(()=>'');ok(/All done for today\./.test(dn),'all-done moment after the toast');
+ ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('bm-moments')).done==='2026-12-20'),'all-done remembered for today');
+ ok(p.errs.length===0,'no console errors (all done): '+p.errs.join(' | '));await p.context().close();
+ // F: reduced motion
+ p=await page(b,{reduce:true});ok(await p.$('#chefMoment'),'greeting still shows with reduced motion');
+ ok(!(await p.$('#chefMoment video')),'no full-screen video with reduced motion');await p.tap('#chefMoment',{force:true});await p.waitForTimeout(700);
+ ok(await p.evaluate(()=>[...document.querySelectorAll('.chefv video')].every(v=>v.paused)),'card clips stay still with reduced motion');await p.context().close();
+ // H: offline cache
+ const sw=fs.readFileSync(ROOT+'/sw.js','utf8');ok(/bitemate-v85/.test(sw),'cache bumped to v85');
+ const files=[...sw.matchAll(/'(art\/chef\/[^']+)'/g)].map(m=>m[1]);ok(files.length>=10&&files.every(f=>fs.existsSync(ROOT+'/'+f)),'chef files are cached and exist ('+files.length+')');
+ // I: the service worker answers video byte ranges from the offline cache (Safari needs 206)
+ {const ctx=await b.newContext({serviceWorkers:'allow'});const q=await ctx.newPage();await q.goto('http://localhost:8086/?nosplash');
+  await q.evaluate(()=>navigator.serviceWorker.ready);await q.reload();await q.waitForTimeout(800);
+  const r=await q.evaluate(async()=>{const x=await fetch('art/chef/card-idle.mp4',{headers:{Range:'bytes=0-99'}});const y=await fetch('art/chef/card-idle.mp4',{headers:{Range:'bytes=100-'}});return [x.status,(await x.arrayBuffer()).byteLength,x.headers.get('content-range'),y.status,y.headers.get('content-range')]});
+  ok(r[0]===206&&r[1]===100&&/^bytes 0-99\/\d+$/.test(r[2])&&r[3]===206&&/^bytes 100-/.test(r[4]),'video ranges served as 206 from cache: '+r.join(' '));await ctx.close()}
+ await b.close();console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0)})();
