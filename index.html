@@ -2807,7 +2807,7 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
     if(ow>0)a.push(`${fmt(ow)} still to collect. I\u2019m keeping count.`);
     if(w[0])a.push(`Heads up: ${w[0].name.toLowerCase()} is ${w[0].qty>0?'low':'out'}.`);
     return a}
-  const lineFor=()=>{const a=lines();if(taps===0&&late().length&&!night())return a[0];const c=a.filter(x=>x!==lastLine);return c.length?c[Math.floor(R()*c.length)]:a[0]};
+  const lineFor=()=>{const a=lines().concat(!night()&&window.chefHeadsUp?window.chefHeadsUp().filter(x=>x.length<=90):[]);if(taps===0&&late().length&&!night())return a[0];const c=a.filter(x=>x!==lastLine);return c.length?c[Math.floor(R()*c.length)]:a[0]};
   /* confetti: bursts out, then falls with gravity, tumbling in 3D */
   const COLS=['#B35400','#1F7F52','#1F5C99','#F3B526','#E9894A','#C9141C'];
   function fxLayer(){let l=document.getElementById('cmFx');if(!l){l=document.createElement('div');l.id='cmFx';l.setAttribute('aria-hidden','true');document.body.appendChild(l)}return l}
@@ -2959,5 +2959,134 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
     autoMoments();refresh(queue.length>0);sync()};
   window.chefMoment=moment;
   if(document.querySelector('#view .bento'))microAfterRender();
+})();
+
+/* ===== v87: Chef's tips. One useful, true-right-now note per tab (Orders, Stock, Recipes, Money) with one button that does the job. ===== */
+(function(){
+  const css=`
+  #view .tipv{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin:14px 0;padding:10px 44px 10px 10px;border-radius:var(--r,26px);background:var(--surface);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(43,22,20,.05),0 10px 24px -16px rgba(43,22,20,.28)}
+  .tipv .tv-av{all:unset;flex:0 0 46px;height:46px;border-radius:50%;overflow:hidden;background:#FDF4EC url(art/chef/card-poster.webp) 50% 18%/135% auto no-repeat;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .tipv .tv-av:focus-visible{outline:3px solid #B35400;outline-offset:2px}
+  .tipv .tv-av video,.tipv .tv-av img{width:100%;height:100%;object-fit:cover;transform:scale(1.35);transform-origin:50% 18%;pointer-events:none}
+  .tipv .tv-say{flex:1;min-width:0}
+  .tipv .tv-k{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#9A4700;margin-bottom:2px}
+  .tipv .tv-t{margin:0;font-size:14px;font-weight:700;line-height:1.28;color:var(--ink)}
+  .tipv .tv-go{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:999px;min-height:36px;padding:0 14px;margin-top:8px;background:#B35400;color:#fff;cursor:pointer}
+  .tipv[data-tab=stock] .tv-go{background:#1F7F52}.tipv[data-tab=recipes] .tv-go{background:#C9141C}.tipv[data-tab=money] .tv-go{background:#1F5C99}
+  .tipv .tv-x{all:unset;position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--muted);cursor:pointer;font-size:20px}
+  .tipv .tv-x:focus-visible{outline:2px solid #B35400}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tipv .tv-k{color:#F0A060}:root:not([data-theme="light"]) .tipv .tv-av{background-color:#3A2724}}
+  :root[data-theme="dark"] .tipv .tv-k{color:#F0A060}:root[data-theme="dark"] .tipv .tv-av{background-color:#3A2724}
+  .fab.cm-hide{opacity:0!important;pointer-events:none!important}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const EXT=(()=>{try{const v=document.createElement('video');return v.canPlayType('video/mp4; codecs="avc1.4D401E"')?'mp4':v.canPlayType('video/webm; codecs="vp9"')?'webm':''}catch(e){return ''}})();
+  const still=()=>{try{if(calm())return true}catch(e){}return !EXT||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
+  const td=()=>todayISO(),O=()=>S.orders||[],first=n=>String(n||'').trim().split(/\s+/)[0]||'Your customer';
+  const dish=o=>{const w=String(o.items||'order').replace(/\s*x\s*\d+\s*$/i,'').split(',')[0].trim().replace(/^\d+\s*x?\s*/i,'').split(/\s+/);return w.slice(0,3).join(' ').toLowerCase()};
+  const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+  const when=d=>{const n=dayDiff(d,td());return n===0?'today':n===1?'yesterday':n>1&&n<=6?new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'long'}):fmtDate(d)};
+  const num2=n=>Math.round(n*10)/10;
+  const MK='bm-moments',mem=()=>{try{return JSON.parse(localStorage.getItem(MK))||{}}catch(e){return {}}};
+  const memSet=f=>{const m=mem();f(m);try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}};
+  const hidden=id=>{const u=(mem().tipHide||{})[id];return !!u&&u>=td()};
+  const isOpen=o=>o.status!=='Delivered';
+  function needs(){const need={};O().filter(o=>(o.status==='New'||o.status==='Preparing')&&!o.stockTaken).forEach(o=>(o.lines||[]).forEach(l=>{
+      const r=S.recipes.find(x=>x.id===l.recipeId);if(!r)return;const f=num(l.portions)/(num(r.servings)||1);
+      (r.ingredients||[]).forEach(i=>{const s=findStock(i.name);if(!s)return;const n=needIn(i,s);if(n===null)return;
+        need[s.id]=need[s.id]||{s,n:0,orders:new Set()};need[s.id].n+=n*f;need[s.id].orders.add(o.id)})}));
+    return Object.values(need).map(x=>({...x,short:Math.max(0,x.n-num(x.s.qty))})).filter(x=>x.short>0.001).sort((a,b)=>b.short-a.short)}
+  const onList=s=>(S.shop||[]).find(h=>!h.done&&(h.stockId===s.id||String(h.name).toLowerCase()===String(s.name).toLowerCase()));
+  /* ---------- the tips: each one only when it's true ---------- */
+  const T={
+    orders(){const a=[];
+      O().filter(o=>o.status==='Delivered'&&owedOf(o)>0).sort((x,y)=>(x.due||'').localeCompare(y.due||'')).slice(0,2).forEach(o=>{
+        const ow=owedOf(o),w=o.due?when(o.due):'';
+        a.push({id:'owe-'+o.id,k:'Money owed',t:`${first(o.customer)} still owes ${fmt(ow)}${w?` from ${w}`:''}.`,
+          go:{label:'Copy reminder',copy:`Hi ${first(o.customer)}, hope you enjoyed the ${dish(o)}! Just a gentle reminder that ${fmt(ow)} is still outstanding. Thank you so much.`}})});
+      const by={};O().forEach(o=>{const k=ckey(o.customer);if(!k)return;(by[k]=by[k]||[]).push(o)});
+      Object.values(by).forEach(os=>{if(os.length<3||os.some(isOpen))return;const ds=[...new Set(os.map(o=>(o.created||o.due||'').slice(0,10)).filter(Boolean))].sort();if(ds.length<3)return;
+        const gap=Math.max(1,Math.round(dayDiff(ds[0],ds[ds.length-1])/(ds.length-1))),since=dayDiff(ds[ds.length-1],td()),nm=first(os[os.length-1].customer);
+        if(since>Math.max(7,gap*1.5)&&since<=60){const cnt={};os.forEach(o=>{const d=dish(o);cnt[d]=(cnt[d]||0)+1});const fav=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0];
+          a.push({id:'lapse-'+ckey(nm),week:true,k:'Regular customer',t:`${nm} usually orders every ${gap} day${gap===1?'':'s'}. It's been ${since} days.`,
+            go:{label:`Message ${nm}`,copy:`Hi ${nm}! It's been a while. Fancy some ${fav} this week?`}})}});
+      needs().slice(0,1).forEach(x=>a.push(needTip(x)));
+      return a},
+    stock(){const a=[];needs().slice(0,1).forEach(x=>a.push(needTip(x)));
+      (typeof lows==='function'?lows():[]).filter(s=>!a.some(t=>t.id==='need-'+s.id)).slice(0,2).forEach(s=>{const h=onList(s);
+        a.push({id:'low-'+s.id,k:'Stock',t:`${s.name} is ${num(s.qty)>0?'running low':'out'}.${h?` It's on your shopping list${num(h.price)>0?` (${fmt(h.price)})`:''}.`:''}`,
+          go:h?{label:'Open shopping',tip:'shop-open'}:{label:'Add to shopping',tip:'shop-add',id:s.id,qty:Math.max(1,num(s.low)*2-num(s.qty))}})});
+      return a},
+    recipes(){const a=[],goal=keepPct();
+      const low=S.recipes.map(r=>{const c=recipeCost(r),p=num(r.price);if(!(p>0&&c.perPortion>0&&!c.missing.length))return null;const k=(p-c.perPortion)/p*100;return k<goal-1?{r,k,c,p,sug:suggestPrice(c.perPortion)}:null}).filter(Boolean).sort((x,y)=>x.k-y.k);
+      low.slice(0,1).forEach(x=>a.push({id:'price-'+x.r.id+'-'+x.sug,k:'Price check',
+        t:x.k<0?`${x.r.name} costs ${fmt(x.c.perPortion)} a plate but sells for ${fmt(x.p)}, so you lose on each one. ${fmt(x.sug)} hits your ${goal}% goal.`
+              :`${x.r.name}: you keep ${Math.floor(x.k)}%, below your ${goal}% goal. ${fmt(x.sug)} gets you there.`,
+        go:{label:`Use ${fmt(x.sug)}`,tip:'price',id:x.r.id,v:x.sug}}));
+      S.recipes.filter(r=>(r.ingredients||[]).length&&recipeCost(r).missing.length).slice(0,1).forEach(r=>{const m=recipeCost(r).missing,s=findStock(m[0]);
+        a.push({id:'miss-'+r.id,k:'Missing costs',t:`${r.name} needs a price for ${m[0]}${m.length>1?` and ${m.length-1} more`:''} to show your profit.`,
+          go:s?{label:`Price ${s.name}`,act:'edit-stock',id:s.id}:{label:'Open stock',act:'go-tab',v:'stock'}})});
+      try{const bs=bestSeller();if(bs&&bs.n>0){const p=num(bs.r.price),c=recipeCost(bs.r).perPortion;
+        a.push({id:'best-'+bs.r.id,k:'Best seller',t:`${bs.r.name} is your best seller: ${bs.n} plate${bs.n===1?'':'s'} sold${p>0&&c>0?`, ${fmt(Math.max(0,p-c))} kept on each`:''}.`,go:{label:'Open recipe',act:'open-recipe',id:bs.r.id}})}}catch(e){}
+      return a},
+    money(){const a=[],now=new Date(td()+'T00:00'),dd=now.getDate(),ym=td().slice(0,7);
+      const pm=new Date(now.getFullYear(),now.getMonth()-1,1),lm=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0');
+      const t=totals(ym);
+      if(dd>=7){const rows=S.money.filter(m=>(m.date||'').startsWith(lm)&&+m.date.slice(8,10)<=dd);let i=0,o=0;rows.forEach(m=>{if(m.type==='in')i+=m.amount;else o+=m.amount});
+        const lastLeft=i-o,diff=t.left-lastLeft;
+        if(rows.length&&Math.abs(diff)>=1)a.push({id:'pace-'+ym+'-'+dd,k:'Your pace',t:diff>0?`You're ${fmt(diff)} ahead of last month at this point.`:`You're ${fmt(-diff)} behind last month at this point. Still time to catch up.`,go:{label:'See details',act:'md-open'}})}
+      const cats=byCat(t.rows);if(cats.length&&t.out>0){const c=cats[0],pct=Math.round(c.amount/t.out*100);
+        if(cats.length>=2&&pct>=25&&pct<=90&&!/^other$/i.test(c.label))a.push({id:'cat-'+ym+'-'+c.cat,k:'Biggest cost',t:`${c.label} is ${pct}% of your spending this month.`,go:{label:'See details',act:'md-open'}})}
+      const ow=O().filter(o=>owedOf(o)>0),tot=ow.reduce((s,o)=>s+owedOf(o),0);
+      if(tot>0){const top=ow.slice().sort((x,y)=>owedOf(y)-owedOf(x))[0];
+        a.push({id:'owed-'+Math.round(tot),k:'Owed to you',t:`${ow.length} order${ow.length===1?'':'s'} still unpaid. The biggest is ${first(top.customer)}'s ${fmt(owedOf(top))}.`,go:{label:'See who',tip:'owing'}})}
+      return a}
+  };
+  function needTip(x){const s=x.s,h=onList(s),n=x.orders.size,who=n===1?'your open order needs':`${n} open orders need`;
+    return {id:'need-'+s.id,k:'For your orders',t:num(s.qty)<=0?`${s.name} is out, and ${who} ${num2(x.short)} ${s.unit||''}.${h?` It's on your shopping list.`:''}`:`${who[0].toUpperCase()+who.slice(1)} ${num2(x.short)} ${s.unit||''} more ${s.name.toLowerCase()}.${h?` It's on your shopping list.`:''}`,
+      go:h?{label:'Open shopping',tip:'shop-open'}:{label:'Add to shopping',tip:'shop-add',id:s.id,qty:Math.ceil(x.short*10)/10}}}
+  /* ---------- the card (one avatar node, reused across renders) ---------- */
+  const idx={};let card=null,av=null;
+  function avatar(){if(!av){av=document.createElement('button');av.type='button';av.className='tv-av';av.setAttribute('aria-label','Chef. Tap for another tip.');
+      av.addEventListener('click',()=>{const tab=card&&card.dataset.tab;if(tab){idx[tab]=(idx[tab]||0)+1;render()}})}
+    const want=still()?'img':'video';if(!av.firstChild||av.firstChild.tagName.toLowerCase()!==want){av.innerHTML=still()?`<img src="art/chef/card-poster.webp" alt="">`:`<video muted playsinline loop autoplay preload="metadata" poster="art/chef/card-poster.webp" src="art/chef/card-idle.${EXT}"></video>`}
+    return av}
+  function cheer(line){if(!card)return;card.querySelector('.tv-t').textContent=line;const g=card.querySelector('.tv-go');if(g)g.hidden=true;
+    const v=av&&av.querySelector('video');if(v&&!still()){v.loop=false;v.src=`art/chef/card-cheer.${EXT}`;v.play().catch(()=>{});v.onended=()=>{v.loop=true;v.src=`art/chef/card-idle.${EXT}`;v.play().catch(()=>{})}}}
+  function copy(text){const fall=()=>{const b=document.createElement('button');b.dataset.act='copy';b.dataset.text=text;b.hidden=true;document.body.appendChild(b);b.click();setTimeout(()=>b.remove(),1000)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>{toast('Copied');cheer('Copied. Paste it into WhatsApp and send.')}).catch(fall);else fall()}
+  function mount(){
+    const tab=(location.hash.slice(1)||'today').split('/')[0];card=null;
+    if(!T[tab]||(tab==='orders'&&typeof U!=='undefined'&&U.cust))return;
+    let list=[];try{list=T[tab]().filter(t=>!hidden(t.id))}catch(e){list=[]}
+    if(typeof U!=='undefined'&&U.shop)list=list.filter(t=>t.go.tip!=='shop-open');
+    const view=document.getElementById('view');if(!view||!list.length)return;
+    const t=list[(idx[tab]||0)%list.length];
+    const el=document.createElement('div');el.className='tipv';el.dataset.tab=tab;
+    el.innerHTML=`<div class="tv-say"><span class="tv-k"></span><p class="tv-t" aria-live="polite"></p><button type="button" class="tv-go"></button></div><button type="button" class="tv-x" aria-label="${t.week?'Hide this tip for a week':'Hide this tip for today'}">×</button>`;
+    el.prepend(avatar());
+    el.querySelector('.tv-k').textContent='Chef’s tip · '+t.k;el.querySelector('.tv-t').textContent=t.t;
+    const go=el.querySelector('.tv-go');go.textContent=t.go.label;
+    if(t.go.act){go.dataset.act=t.go.act;if(t.go.id)go.dataset.id=t.go.id;if(t.go.v)go.dataset.v=t.go.v}
+    go.addEventListener('click',()=>{const g=t.go;
+      if(g.copy)copy(g.copy);
+      if(g.tip==='price'){const r=byId('recipes',g.id);if(r){const before={...r};store.put('recipes',{...r,price:g.v});toast(`${r.name} is now ${fmt(g.v)} a portion`,{label:'Undo',action:()=>store.put('recipes',before)})}}
+      if(g.tip==='shop-add'){const s=byId('stock',g.id);if(s&&!onList(s)){store.put('shop',{name:s.name,qty:g.qty,unit:s.unit||'',price:num(s.unitCost)>0?Math.round(num(s.unitCost)*g.qty):0,stockId:s.id,cat:'food',auto:false,done:false,ts:Date.now()});toast(`${s.name} added to shopping`)}}
+      if(g.tip==='shop-open'){location.hash='#stock/shopping'}
+      if(g.tip==='owing'){try{U.orderF='owing'}catch(e){}goTab('orders')}
+    });
+    el.querySelector('.tv-x').addEventListener('click',()=>{memSet(m=>{m.tipHide=m.tipHide||{};Object.keys(m.tipHide).forEach(k=>{if(m.tipHide[k]<td())delete m.tipHide[k]});
+      const d=new Date(td()+'T00:00');if(t.week)d.setDate(d.getDate()+6);m.tipHide[t.id]=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});render()});
+    const bar=view.querySelector('.bar');if(bar&&bar.parentNode===view)bar.after(el);else view.prepend(el);
+    card=el;const v=av.querySelector('video');if(v&&v.paused)v.play().catch(()=>{});
+  }
+  /* the floating "Log an order" button steps aside while it would cover a Mark-step button */
+  let pend=false;
+  function fab(){pend=false;const f=document.querySelector('.fab');if(!f)return;const r=f.getBoundingClientRect();let hit=false;
+    document.querySelectorAll('#view button[data-act="next-status"]').forEach(b=>{const q=b.getBoundingClientRect();if(!(r.right<q.left||r.left>q.right||r.bottom<q.top||r.top>q.bottom))hit=true});
+    f.classList.toggle('cm-hide',hit)}
+  addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(fab)}},{capture:true,passive:true});addEventListener('resize',fab);
+  window.chefHeadsUp=()=>{const out=[],ids=new Set();['orders','stock','recipes'].forEach(k=>{try{const t=T[k]().filter(x=>!hidden(x.id)&&!ids.has(x.id))[0];if(t){ids.add(t.id);out.push('Heads up: '+t.t)}}catch(e){}});return out.slice(0,2)};
+  const omr=microAfterRender;microAfterRender=function(){omr();try{mount()}catch(e){}fab();setTimeout(fab,700)};
+  if(document.getElementById('view'))microAfterRender();
 })();
 </script></body></html>
