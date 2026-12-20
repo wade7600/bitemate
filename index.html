@@ -3045,7 +3045,7 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
     return {id:'need-'+s.id,k:'For your orders',t:num(s.qty)<=0?`${s.name} is out, and ${who} ${num2(x.short)} ${s.unit||''}.${h?` It's on your shopping list.`:''}`:`${who[0].toUpperCase()+who.slice(1)} ${num2(x.short)} ${s.unit||''} more ${s.name.toLowerCase()}.${h?` It's on your shopping list.`:''}`,
       go:h?{label:'Open shopping',tip:'shop-open'}:{label:'Add to shopping',tip:'shop-add',id:s.id,qty:Math.ceil(x.short*10)/10}}}
   /* ---------- the card (one avatar node, reused across renders) ---------- */
-  const idx={};let card=null,av=null;
+  const idx={};let card=null,av=null,done=null;
   function avatar(){if(!av){av=document.createElement('button');av.type='button';av.className='tv-av';av.setAttribute('aria-label','Chef. Tap for another tip.');
       av.addEventListener('click',()=>{const tab=card&&card.dataset.tab;if(tab){idx[tab]=(idx[tab]||0)+1;render()}})}
     const want=still()?'img':'video';if(!av.firstChild||av.firstChild.tagName.toLowerCase()!==want){av.innerHTML=still()?`<img src="art/chef/card-poster.webp" alt="">`:`<video muted playsinline loop autoplay preload="metadata" poster="art/chef/card-poster.webp" src="art/chef/card-idle.${EXT}"></video>`}
@@ -3060,7 +3060,9 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
     let list=[];try{list=T[tab]().filter(t=>!hidden(t.id))}catch(e){list=[]}
     if(typeof U!=='undefined'&&U.shop)list=list.filter(t=>t.go.tip!=='shop-open');
     const view=document.getElementById('view');if(!view||!list.length)return;
-    const t=list[(idx[tab]||0)%list.length];
+    const fresh=done&&done.tab===tab&&Date.now()-done.at<4500;
+    if(fresh&&!list.length)list=[{id:'done',k:'Done',t:done.text,go:{label:''}}];
+    const t=fresh?{id:'done',k:'Done',t:done.text,go:{label:''}}:list[(idx[tab]||0)%list.length];
     const el=document.createElement('div');el.className='tipv';el.dataset.tab=tab;
     el.innerHTML=`<div class="tv-say"><span class="tv-k"></span><p class="tv-t" aria-live="polite"></p><button type="button" class="tv-go"></button></div><button type="button" class="tv-x" aria-label="${t.week?'Hide this tip for a week':'Hide this tip for today'}">×</button>`;
     el.prepend(avatar());
@@ -3069,8 +3071,8 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
     if(t.go.act){go.dataset.act=t.go.act;if(t.go.id)go.dataset.id=t.go.id;if(t.go.v)go.dataset.v=t.go.v}
     go.addEventListener('click',()=>{const g=t.go;
       if(g.copy)copy(g.copy);
-      if(g.tip==='price'){const r=byId('recipes',g.id);if(r){const before={...r};store.put('recipes',{...r,price:g.v});toast(`${r.name} is now ${fmt(g.v)} a portion`,{label:'Undo',action:()=>store.put('recipes',before)})}}
-      if(g.tip==='shop-add'){const s=byId('stock',g.id);if(s&&!onList(s)){store.put('shop',{name:s.name,qty:g.qty,unit:s.unit||'',price:num(s.unitCost)>0?Math.round(num(s.unitCost)*g.qty):0,stockId:s.id,cat:'food',auto:false,done:false,ts:Date.now()});toast(`${s.name} added to shopping`)}}
+      if(g.tip==='price'){const r=byId('recipes',g.id);if(r){const before={...r},c=recipeCost(r);done={tab,at:Date.now(),text:`Done. ${r.name} now keeps you ${fmt(Math.max(0,g.v-c.perPortion))} a plate.`};store.put('recipes',{...r,price:g.v});toast(`${r.name} is now ${fmt(g.v)} a portion`,{label:'Undo',action:()=>store.put('recipes',before)})}}
+      if(g.tip==='shop-add'){const s=byId('stock',g.id);if(s&&!onList(s)){done={tab,at:Date.now(),text:'Added to shopping. One less thing to remember.'};store.put('shop',{name:s.name,qty:g.qty,unit:s.unit||'',price:num(s.unitCost)>0?Math.round(num(s.unitCost)*g.qty):0,stockId:s.id,cat:'food',auto:false,done:false,ts:Date.now()});toast(`${s.name} added to shopping`)}}
       if(g.tip==='shop-open'){location.hash='#stock/shopping'}
       if(g.tip==='owing'){try{U.orderF='owing'}catch(e){}goTab('orders')}
     });
@@ -3078,6 +3080,7 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
       const d=new Date(td()+'T00:00');if(t.week)d.setDate(d.getDate()+6);m.tipHide[t.id]=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});render()});
     const bar=view.querySelector('.bar');if(bar&&bar.parentNode===view)bar.after(el);else view.prepend(el);
     card=el;const v=av.querySelector('video');if(v&&v.paused)v.play().catch(()=>{});
+    if(fresh){const tx=done.text;go.hidden=true;el.querySelector('.tv-x').hidden=true;cheer(tx);const at=done.at;setTimeout(()=>{if(done&&done.at===at){done=null;render()}},4500-(Date.now()-at))}
   }
   /* the floating "Log an order" button steps aside while it would cover a Mark-step button */
   let pend=false;

@@ -41,6 +41,7 @@ const tip=p=>p.$eval('#view .tipv .tv-t',e=>e.textContent).catch(()=>'');
  await p.tap('#view .tipv .tv-go');await p.waitForTimeout(700);
  ok(await p.evaluate(()=>S.recipes.find(r=>r.id==='r2').price===35),'"Use ₵35" updates the recipe price');
  ok(await p.evaluate(()=>{const b=document.querySelector('.toast .toast-btn');return !!b&&/Undo/.test(b.textContent)}),'price change offers Undo');
+ ok(/Done\. Waakye now keeps you ₵17\.50 a plate\./.test(await tip(p)),'she confirms the price fix: '+await tip(p));
  // stock
  await p.evaluate(()=>location.hash='#stock');await p.waitForTimeout(900);let st='';
  for(let i=0;i<4;i++){st=await tip(p);if(/Cooking oil/i.test(st))break;await p.tap('#view .tipv .tv-av');await p.waitForTimeout(300)}
