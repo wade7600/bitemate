@@ -1099,11 +1099,8 @@ body[data-tab=money]{--tc:#1F5C99}
 .whorow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.whorow:last-child{border-bottom:0}
 .whorow b{flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .whorow .mf{flex:none}.whorow .mf button{flex:none;padding:0 13px;font-size:13.5px}
-.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.fgrid button{aspect-ratio:1;border:0;padding:0;border-radius:32%;overflow:hidden;cursor:pointer;background:color-mix(in srgb,var(--h) 24%,var(--surface))}
-.fgrid button[aria-pressed="true"]{outline:3px solid var(--tc);outline-offset:2px}
-.fgrid img{display:block;width:100%;height:100%;object-fit:cover}
 #view .whocard{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;margin-bottom:12px}
+.lowfaces{margin:0 0 12px}
 #view .bento>.whocard{margin-bottom:0;grid-column:1/-1}
 .whocard .wf{display:flex;flex:none}.whocard .wf img{width:46px;height:46px;border-radius:18px;background:#F6DFC9;box-shadow:0 0 0 2px var(--surface)}.whocard .wf img+img{margin-left:-20px}
 .whocard .wt{flex:1;min-width:0}.whocard h3{font-size:16px;line-height:1.2;margin:0 0 2px}.whocard .actions{margin-top:8px;gap:8px}.whocard .btn{min-height:44px}
@@ -1780,8 +1777,10 @@ const initialsOf=t=>{
   const a=ws.length>1?[ws[0],ws[ws.length-1]]:[ws[0]];
   return a.map(w=>first(w.replace(/^[^\p{L}]+/u,''))).join('').toUpperCase();
 };
-/* v89: customer faces. 20 male (m1-m20), 20 female (f1-f20). Nothing is guessed silently: a face only shows once she has confirmed male or female.
-   Saved in S.settings.faces as {customerKey:{g:'m'|'f',n:1-20}}; n 0 means she chose to keep initials. */
+/* how many pictures there are. To add more: put art/avatars/m21.webp and so on in place, list them in sw.js, and raise the number here. */
+const FACES={m:20,f:20};
+/* v89: customer faces. She only says male or female; the face is picked at random and never repeats until that group runs out. Nothing is guessed silently: a face only shows once she has confirmed male or female.
+   Saved in S.settings.faces as {customerKey:{g:'m'|'f',n:face number}}; n 0 means she chose to keep initials. */
 const MALE=new Set('kofi koffi kwame kwami kwesi kwasi kojo kodjo kwadwo kwadjo kwabena kwabina kobina kobena kobby kwaku kweku yaw yao ekow kwamena ebo fiifi komla kodzo kwashie nii paa samuel daniel emmanuel michael joseph isaac prince richard francis eric frank felix ebenezer benjamin stephen steven david patrick george charles john james peter paul philip phillip robert william kelvin kevin bernard albert alfred derrick derick dennis desmond collins clement edward elijah enoch evans gideon godfred godfrey henry joshua kenneth lawrence louis mark martin matthew maxwell nathaniel nicholas nathan raymond reuben ronald rudolph simon solomon theophilus thomas timothy victor vincent andrew anthony abraham aaron caleb christopher jacob jeremiah jonathan jude leonard moses oscar ralph roland rodney seth sylvester tobias walter mohammed muhammad mohammad mohamed ibrahim abdul abdullah abdulai ali yusif yussif yusuf issah iddrisu alhassan mustapha rashid sulemana suleman umar ismail hamza bashiru seidu amadu fuseini tetteh tettey'.split(' '));
 const FEMALE=new Set('ama amma akosua akua akuah adwoa adjoa ajoa araba abena abenaa yaa afua afia efua efia esi ekua ekuwa kuukua akos akosiwa maame afi baaba abigail mary grace elizabeth esther sarah ruth rebecca priscilla patience gifty mavis mercy comfort charity vida joyce janet jennifer jessica juliet juliana linda lydia martha matilda millicent naomi nancy rita rose rosemond rosemary sandra selina sophia stella theresa vera veronica victoria vivian winifred agnes alice anita angela angelina ann anna anne augustina barbara beatrice belinda benedicta bernice bridget caroline catherine cecilia christiana christina cynthia deborah diana dorcas doris dorothy edith emelia emily erica eunice eva evelyn faustina felicia florence francisca freda georgina gladys hannah harriet helena irene jane josephine judith kate leticia lucy margaret marian melissa michelle nadia natasha olivia pearl perpetual philomena portia rachel regina sabina samantha sheila susan sylvia tina tracy ursula zainab fatima fatimah aisha aishatu amina hawa mariam maryam memuna rahinatu rukaya salamatu khadija safia adiza'.split(' '));
 const T_M=new Set('mr bro brother uncle papa daddy alhaji sir'.split(' ')),T_F=new Set('mrs miss ms sis sister auntie aunty aunt mama madam hajia obaapa'.split(' ')),T_REL=new Set('wife wifey husband hubby mum mom mummy mommy mother dad daddy father sister sis brother bro son daughter girlfriend boyfriend friend family aunt auntie aunty uncle and or'.split(' ')),T_ANY=new Set('nana naa dr prof pastor rev engr chef'.split(' '));
@@ -1794,15 +1793,24 @@ function guessGender(name){
   return g&&w.slice(1).some(x=>(g==='m'?FEMALE:MALE).has(x))?'':g;
 }
 const faceRec=n=>{const f=S.settings.faces||{},k=ckey(n);const r=Object.prototype.hasOwnProperty.call(f,k)?f[k]:null;return r&&(/^[mf]$/.test(r.g)||(r.g===''&&!r.n))?r:null};
-const faceSrc=f=>f&&/^[mf]$/.test(f.g)&&f.n>=1&&f.n<=20?`art/avatars/${f.g}${f.n|0}.webp`:'';
+const faceSrc=f=>f&&/^[mf]$/.test(f.g)&&f.n>=1&&f.n<=FACES[f.g]?`art/avatars/${f.g}${f.n|0}.webp`:'';
 const nameSum=n=>[...String(n)].reduce((a,c)=>a+c.codePointAt(0),0);
-/* least-used face of that gender among current customers, so none repeats until all 20 are out */
+/* how often each face is in use by current customers */
+function faceUse(g,skip,plan=[]){
+  const use=Array(FACES[g]+1).fill(0),add=f=>{if(f&&f.g===g&&f.n>=1&&f.n<=FACES[g])use[f.n|0]++};
+  customers().forEach(c=>{if(c.key!==skip)add(faceRec(c.name))});plan.forEach(add);return use;
+}
+/* a random face from the least used ones, so nobody shares a face until every one is taken, and then repeats are spread evenly */
 function freeFace(g,name,plan=[]){
-  const use=Array(21).fill(0),k0=ckey(name),add=f=>{if(f&&f.g===g&&f.n>=1&&f.n<=20)use[f.n|0]++};
-  new Set(customers().map(c=>c.key)).forEach(k=>{const f=k===k0?null:faceRec(k);add(f)});plan.forEach(add);
-  const low=Math.min(...use.slice(1)),st=nameSum(k0)%20,late=g==='m'?[8]:[2,4,17];let last=0; /* the older faces and the hijabs are handed out last; she can still pick them */
-  for(let i=0;i<20;i++){const n=(st+i)%20+1;if(use[n]!==low)continue;if(late.includes(n)){last=last||n;continue}return n}
-  return last;
+  const use=faceUse(g,ckey(name),plan),low=Math.min(...use.slice(1)),late=g==='m'?[8]:[2,4,17]; /* the older faces and the hijabs come out last */
+  const all=[];for(let n=1;n<=FACES[g];n++)if(use[n]===low)all.push(n);
+  const first=all.filter(n=>!late.includes(n)),L=first.length?first:all;return L[Math.floor(Math.random()*L.length)];
+}
+const facesLeft=g=>faceUse(g).slice(1).filter(n=>!n).length;
+/* says when a group is nearly used up, so more pictures can be added */
+function lowFaces(){
+  const L=[['m','male'],['f','female']].map(([g,w])=>({w,n:facesLeft(g)})).filter(x=>x.n<=3);if(!L.length)return '';
+  return `<div class="note lowfaces">${L.map(x=>x.n?`Only ${x.n} ${x.w} ${x.n===1?'picture':'pictures'} left.`:`All ${x.w} pictures are used, so new customers will share one.`).join(' ')} Time to add more.</div>`;
 }
 function setFace(name,g,n){const k=ckey(name);if(!k)return;S.settings.faces={...(S.settings.faces||{}),[k]:{g,n:n||freeFace(g,name)}}}
 function avatar(name,cls=''){
@@ -1851,12 +1859,8 @@ function saveWho(name,g){
   S.settings.faces=F;
 }
 function faceSheet(key){
-  const c=customers().find(x=>x.key===key);if(!c)return;const f=faceRec(c.name);FACE={name:c.name,g:(f&&f.g)||guessGender(c.name),cur:f&&f.n?f.g+f.n:''};
-  sheet('Picture for '+c.name,`${mfRow('face-g',FACE.g)}<div class="fgrid"></div><button type="button" class="btn" style="width:100%" data-act="face-none">Use initials instead</button>`,null);faceGrid(FACE.g);
-}
-function faceGrid(g){
-  FACE.g=g;const box=$('#sheet');if(!box)return;mfPress(box,g);if(!g){box.querySelector('.fgrid').innerHTML='<p class="meta" style="grid-column:1/-1">Tap Male or Female to see the pictures.</p>';return}
-  box.querySelector('.fgrid').innerHTML=[...Array(20)].map((_,i)=>`<button type="button" class="av${nameSum(FACE.name.trim())%6}" data-act="face-set" data-v="${i+1}" aria-pressed="${FACE.cur===g+(i+1)}" aria-label="${g==='m'?'Male':'Female'} picture ${i+1}"><img src="art/avatars/${g}${i+1}.webp" alt=""></button>`).join('');
+  const c=customers().find(x=>x.key===key);if(!c)return;const f=faceRec(c.name);FACE={name:c.name};
+  sheet(c.name,`<p class="meta" style="margin:0 0 12px">Male or female? The picture is picked for you.</p>${mfRow('face-g',f?f.g:'')}<button type="button" class="btn" style="width:100%;margin-top:12px" data-act="face-none">Use initials instead</button>`,null);
 }
 /* keep her pictures decoded so lists never flash when they redraw */
 addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG')return;if(i.dataset.i){const p=i.parentNode;p.classList.remove('face');p.textContent=i.dataset.i}else if(i.matches('.pi,.big3'))i.style.visibility='hidden'},true);
@@ -1918,7 +1922,7 @@ function vCustomersList(){
   const row=(c,lead,right)=>`<button class="card click" data-act="view-customer" data-key="${esc(c.key)}"><div class="crow">${lead}${avatar(c.name)}<div class="grow"><h3>${esc(c.name)}</h3><div class="meta">${c.orders.length} ${c.orders.length===1?'order':'orders'}, paid ${fmt(c.spent)}${c.source?', '+esc(c.source):''}${c.handle?' '+esc(c.handle):''}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${right}</div></div></button>`;
   if(!top){
     const list=all.filter(hit);
-    return head+(q?'':whoCard())+`<div class="list">${list.map(c=>row(c,'',`${c.owed>0?`<span class="pill warn">Owes ${fmt(c.owed)}</span>`:''}${regular(c)}`)).join('')||(all.length?empty('No match','Try a different name.'):empty('No customers yet','Customers appear here automatically when you log orders.','customers'))}</div>`;
+    return head+(q?'':whoCard()+lowFaces())+`<div class="list">${list.map(c=>row(c,'',`${c.owed>0?`<span class="pill warn">Owes ${fmt(c.owed)}</span>`:''}${regular(c)}`)).join('')||(all.length?empty('No match','Try a different name.'):empty('No customers yet','Customers appear here automatically when you log orders.','customers'))}</div>`;
   }
   const month=U.custPeriod==='month';
   const ranked=all.filter(hit).map(c=>{const os=month?c.orders.filter(o=>(o.created||o.due||'').startsWith(ym)):c.orders;return {c,os,paid:os.reduce((t,o)=>t+paidOf(o),0)}})
@@ -1933,7 +1937,7 @@ function vCustomerPage(key){
   const first=c.name.split(/\s+/)[0],open=c.orders.filter(o=>o.status!=='Delivered'),done=c.orders.filter(o=>o.status==='Delivered');
   const delivered=c.orders.length;
   return `<div class="bar">${back}</div>
-  <div class="profile"><button type="button" class="avbtn" data-act="face-pick" data-key="${esc(c.key)}" aria-label="Change the picture for ${esc(c.name)}">${avatar(c.name,'big')}<i aria-hidden="true">${PEN}</i></button><div style="min-width:0"><h2>${esc(c.name)}</h2><div class="meta">${c.source?esc(c.source):'No source yet'}${c.handle?', '+esc(c.handle):''}${c.orders.length>=3?'':''}</div>${c.orders.length>=3?'<span class="pill" style="margin-top:6px">Regular</span>':''}</div></div>
+  <div class="profile"><button type="button" class="avbtn" data-act="face-pick" data-key="${esc(c.key)}" aria-label="Male or female: ${esc(c.name)}">${avatar(c.name,'big')}<i aria-hidden="true">${PEN}</i></button><div style="min-width:0"><h2>${esc(c.name)}</h2><div class="meta">${c.source?esc(c.source):'No source yet'}${c.handle?', '+esc(c.handle):''}${c.orders.length>=3?'':''}</div>${c.orders.length>=3?'<span class="pill" style="margin-top:6px">Regular</span>':''}</div></div>
   <div class="stats"><div><b>${delivered}</b><span>${delivered===1?'order':'orders'}</span></div><div><b>${fmt(c.spent)}</b><span>paid</span></div><div class="${c.owed>0?'owes':''}"><b>${fmt(c.owed)}</b><span>owes</span></div></div>
   ${c.address?`<div class="card" style="margin:0 0 14px"><div class="meta">Last delivery address</div><div class="addr" style="margin:4px 0 0;font-weight:600">${PIN}<span>${esc(addrLine(c))}</span></div><div class="actions" style="margin-top:10px"><a class="btn small" href="${mapsUrl(c.address)}" target="_blank" rel="noopener">Directions</a><button class="btn small" data-act="copy" data-text="${esc(addrLine(c))}">Copy address</button></div></div>`:''}
   <div class="actions" style="margin:0 0 4px"><button class="btn primary" data-act="new-order-for" data-key="${esc(c.key)}">New order for ${esc(first)}</button>${c.owed>0?`<button class="btn" data-act="copy" data-text="${esc(`Hi ${first}, a friendly reminder that ${fmt(c.owed)} is still left to pay${c.orders.filter(o=>owedOf(o)>0).length>1?' across your orders':' for your order'}. Thank you!`)}">Copy reminder</button>`:''}</div>
@@ -2430,9 +2434,8 @@ document.addEventListener('click',e=>{
     case 'who-form':{const v=$('#f_who').value===t.dataset.v?'':t.dataset.v;WHO_TOUCHED=true;WHO_FOR=ckey($('#f_customer').value);$('#f_who').value=v;mfPress($('#whoBox'),v);break}
     case 'who-set':{const r=t.closest('.whorow');whoSet(r,r.dataset.g===t.dataset.v?'':t.dataset.v);break}
     case 'face-pick':faceSheet(t.dataset.key);break;
-    case 'face-g':faceGrid(t.dataset.v);break;
-    case 'face-set':setFace(FACE.name,FACE.g,+t.dataset.v);closeSheet();store.putSettings();toast('Picture changed');break;
-    case 'face-none':S.settings.faces={...S.settings.faces,[ckey(FACE.name)]:{g:FACE.g||'',n:0}};closeSheet();store.putSettings();toast('Back to initials');break;
+    case 'face-g':{const f=faceRec(FACE.name);if(!(f&&f.g===t.dataset.v&&f.n))setFace(FACE.name,t.dataset.v);closeSheet();store.putSettings();break}
+    case 'face-none':S.settings.faces={...S.settings.faces,[ckey(FACE.name)]:{g:'',n:0}};closeSheet();store.putSettings();toast('Back to initials');break;
     case 'psize':{$('#f_psize').value=t.dataset.v;syncPackSize(true);break}
     case 'rp-pick':setFormPhoto('lib:'+t.dataset.lid);break;
     case 'rp-clear':setFormPhoto('');break;

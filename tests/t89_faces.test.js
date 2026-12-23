@@ -53,9 +53,10 @@ const A={
   ok(!(await p.$('#view .whocard')),'the Customers list stops asking too');
   await go(p,'today');ok(!(await p.$('#view .whocard')),'Today does not ask again');
   await go(p,'orders/customer/ama%20k.');ok(await p.$('#view .profile .av.big img'),'her page shows the face');
-  await p.tap('#view [data-act="face-pick"]');await p.waitForTimeout(400);const n=await p.evaluate(()=>document.querySelectorAll('#sheet .fgrid button').length);ok(n===20,'20 faces to choose from');
-  ok(await p.evaluate(()=>[...document.querySelectorAll('#sheet .fgrid img')].every(i=>/\/f\d+\.webp/.test(i.src))),'a woman is offered female faces');
-  await p.tap('#sheet .fgrid button:nth-child(5)');await p.waitForTimeout(500);ok(await p.evaluate(()=>/\/f5\.webp/.test(document.querySelector('#view .profile .av img').src)),'tapping a face changes it');
+  const src2=()=>p.evaluate(()=>document.querySelector('#view .profile .av img').src.split('/').pop()),was=await src2();
+  await p.tap('#view [data-act="face-pick"]');await p.waitForTimeout(400);ok(!(await p.$('#sheet img'))&&(await p.$$('#sheet .mf button')).length===2,'she only chooses male or female, never the face');
+  await p.tap('#sheet .mf [data-v="f"]');await p.waitForTimeout(500);ok(await src2()===was,'tapping the same answer keeps the face');
+  await p.tap('#view [data-act="face-pick"]');await p.waitForTimeout(400);await p.tap('#sheet .mf [data-v="m"]');await p.waitForTimeout(500);ok(/^m/.test(await src2()),'correcting to male gives a male face');
   await p.tap('#view [data-act="face-pick"]');await p.waitForTimeout(400);await p.tap('#sheet [data-act="face-none"]');await p.waitForTimeout(500);
   ok(await p.evaluate(()=>!document.querySelector('#view .profile .av img')),'she can go back to initials');
   ok(!p.errs.length,'no errors: '+p.errs.join(' | '));await p.context().close()},
@@ -83,7 +84,12 @@ const A={
   ok((await edit('Kofi Boatt','Abena Boatt')).g==='f','changing to a woman asks as a new person');await fin();ok((await rec('abena boatt')).g==='f','and she gets a female face');
   ok(await p.evaluate(()=>{const F=S.settings.faces;S.settings.faces={...F,'bad one':{g:'f',n:99},'worse':{}};S.orders.push({id:'b1',customer:'Bad One',items:'x',total:1,payments:[]},{id:'b2',customer:'Worse',items:'x',total:1,payments:[]},{id:'b3',customer:'constructor',items:'x',total:1,payments:[]},{id:'b4',customer:'__proto__',items:'x',total:1,payments:[]});const n=freeFace('f','Someone');render();return n>=1&&n<=20&&faceRec('Worse')===null&&customers().length>5}),'damaged saved faces and odd names cannot break it');
   const r=await p.evaluate(()=>{S.orders=[];S.settings.faces={};const seen=[];for(let i=0;i<40;i++){const n='Man '+i;S.orders.push({id:'q'+i,customer:n,items:'x',total:1,payments:[],created:'2026-12-01'});setFace(n,'m');seen.push(S.settings.faces[ckey(n)].n)}return seen});
-  ok(new Set(r.slice(0,20)).size===20&&new Set(r.slice(20)).size===20&&Math.min(...r)===1&&Math.max(...r)===20,'all 20 faces are used before any repeats');
+  ok(new Set(r.slice(0,20)).size===20&&new Set(r.slice(20)).size===20&&Math.min(...r)===1&&Math.max(...r)===20,'all 20 faces are used before any repeats, then shared evenly');
+  const rnd=await p.evaluate(()=>{const seqs=[];for(let t=0;t<30;t++){S.orders=[];S.settings.faces={};const q=[];for(let i=0;i<20;i++){const n='Lady '+i;S.orders.push({id:'l'+i,customer:n,items:'x',total:1,payments:[]});setFace(n,'f');q.push(S.settings.faces[ckey(n)].n)}seqs.push(q)}return seqs});
+  ok(rnd.every(q=>new Set(q).size===20),'30 random runs of 20 customers: never a repeat');ok(new Set(rnd.map(String)).size===30&&new Set(rnd.map(q=>q[0])).size>4,'the order really is random');
+  const note=k=>p.evaluate(k=>{S.orders=[];S.settings.faces={};for(let i=0;i<k;i++){S.orders.push({id:'z'+i,customer:'Lady '+i,items:'x',total:1,payments:[]});setFace('Lady '+i,'f')}return lowFaces()},k);
+  ok(await note(16)===''&&/Only 2 female pictures left/.test(await note(18))&&/All female pictures are used/.test(await note(20)),'it says when it is time to add more pictures');
+  ok(await p.evaluate(()=>{FACES.f=21;const n=freeFace('f','Lady new');FACES.f=20;return n===21}),'newly added pictures are used first');
   const w=await p.evaluate(()=>{const F='Abena Yaa Esi Efua Akua Akosua Adwoa Araba Afia Ekua Mary Grace Ruth Sarah Janet Rita Diana Doris Gifty Helena Irene Jane Kate'.split(' ');S.orders=F.map((n,i)=>({id:'w'+i,customer:n,items:'x',total:1,payments:[],created:'2026-12-01'}));S.settings.faces={};whoSheet();const R=[...document.querySelectorAll('#sheet .whorow')];[0,4,9].forEach(i=>whoSet(R[i],''));document.querySelector('#sheetForm').requestSubmit();return F.map(n=>faceRec(n)).filter(f=>f&&f.n).map(f=>f.n)});
   ok(w.length===20&&new Set(w).size===20,'faces freed in the list are reused before any repeats: '+new Set(w).size+' of '+w.length);
   ok(!p.errs.length,'no errors: '+p.errs.join(' | '));await p.context().close()}
