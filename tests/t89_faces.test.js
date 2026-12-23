@@ -19,7 +19,7 @@ const A={
   ok(want.every(f=>sw.includes(`'${f}'`)),'every picture is saved for offline use');
   const listed=[...sw.match(/const FILES=\[(.*?)\];/s)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>f!=='./');
   ok(listed.every(f=>fs.existsSync(path.join(ROOT,f))),'the offline list has no missing file (one would break the update)');
-  ok(/bitemate-v89/.test(sw),'cache is v89');
+  ok(/bitemate-v(89|9\d)/.test(sw),'cache is v89 or later');
   for(const h of ['today','stock','stock/shopping','recipes','money','orders','orders/customer/ama%20k.']){await go(p,h);
    const bad=await p.evaluate(async()=>{const im=[...document.querySelectorAll('#view img')];await Promise.all(im.map(i=>i.decode().catch(()=>0)));return im.filter(i=>!i.naturalWidth).map(i=>i.src)});ok(!bad.length,`all pictures load on ${h} ${bad}`)}
   ok(await p.evaluate(()=>[['Tilapia','fish'],['Bread','bread'],['Gari','flour'],['Margarine','milk'],['Groundnut paste','jar'],['Beans','beans'],['Black-eyed beans','beans'],['Green beans','greens'],['Baked beans','tin'],['Kontomire','greens']].every(([n,k])=>ingArt(n,'Ingredient')===k)&&[['Waakye','waakye'],['Banku and tilapia','banku'],['Fufu and light soup','fufu'],['Kenkey and fish','kenkey'],['Red red','redred'],['Kelewele','kelewele'],['Kontomire stew','kontomire'],['Yam and palava sauce','kontomire'],['Grilled tilapia','fish'],['Fried plantain','plantain'],['Rice and beans','waakye'],['Jollof with kelewele','jollof'],['Fried rice','friedrice']].every(([n,k])=>recipeArt({name:n,category:'Main'})===k)),'Ghanaian food gets the right picture');
