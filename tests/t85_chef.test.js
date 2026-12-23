@@ -42,10 +42,11 @@ const src=p=>p.$eval('.chefv video.on',e=>e.currentSrc||e.src).catch(()=>'');
  ok(!(await p.$('#chefMoment video')),'no full-screen video with reduced motion');await p.tap('#chefMoment',{force:true});await p.waitForTimeout(700);
  ok(await p.evaluate(()=>[...document.querySelectorAll('.chefv video')].every(v=>v.paused)),'card clips stay still with reduced motion');await p.context().close();
  // H: offline cache
- const sw=fs.readFileSync(ROOT+'/sw.js','utf8');ok(/bitemate-v88/.test(sw),'cache bumped to v88');
+ const sw=fs.readFileSync(ROOT+'/sw.js','utf8');ok(/bitemate-v89/.test(sw),'cache bumped to v89');
  const files=[...sw.matchAll(/'(art\/chef\/[^']+)'/g)].map(m=>m[1]);ok(files.length>=10&&files.every(f=>fs.existsSync(ROOT+'/'+f)),'chef files are cached and exist ('+files.length+')');
  // J: on the first open of the day the hello waits behind the splash, so you land on her, not on Today
- {const ctx=await b.newContext({viewport:{width:402,height:874},serviceWorkers:'block'});await ctx.addInitScript(([d])=>{if(!sessionStorage.getItem('s2')){sessionStorage.setItem('s2','1');localStorage.setItem('kitchenbook',JSON.stringify(d));localStorage.removeItem('bm-moments')}},[D]);
+ {const ctx=await b.newContext({viewport:{width:402,height:874},serviceWorkers:'block'});await ctx.addInitScript(([d])=>{if(!sessionStorage.getItem('s2')){sessionStorage.setItem('s2','1');localStorage.setItem('kitchenbook',JSON.stringify(d));localStorage.removeItem('bm-moments')}
+   const t=new Date('2026-12-20T10:30:00').getTime(),d0=Date.now(),OD=Date;window.Date=class extends OD{constructor(...x){super(...(x.length?x:[t+(OD.now()-d0)]))}static now(){return t+(OD.now()-d0)}}},[D]); /* she sleeps 10pm to 5am, so pin the clock to the morning */
   const q=await ctx.newPage();await q.goto('http://localhost:8086/#today');await q.waitForTimeout(700);
   const st=await q.evaluate(()=>({sp:!!document.getElementById('splash'),m:!!document.getElementById('chefMoment'),op:getComputedStyle(document.getElementById('chefMoment')||document.body).opacity}));
   ok(st.sp&&st.m&&st.op==='1','hello is ready behind the splash');

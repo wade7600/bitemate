@@ -870,7 +870,6 @@ header.top .logo{box-shadow:0 0 0 2px rgba(255,244,223,.7)}
 .sart{background:color-mix(in srgb,var(--tc) 9%,var(--surface))!important;color:var(--tc)}
 .sc.out .sart{background:#FBE3E1!important;color:var(--bad)}.sc.low .sart{background:#FCEBD3!important;color:#9A5B00}
 .shart{color:var(--tc)}
-.bigla{display:grid;place-items:center;width:150px;height:150px;margin:0 auto 14px;border-radius:50%;background:color-mix(in srgb,var(--tc) 10%,var(--surface));color:var(--tc)}
 .hero .la{color:var(--cream)}
 
 #view>.inhd+:not(.inhd){margin-top:36px!important}
@@ -1076,6 +1075,38 @@ body[data-tab=money]{--tc:#1F5C99}
 /* iOS 26 lays out home-screen web apps short by the status bar (WebKit bug 301108) and stops drawing below that edge.
    Only 100lvh reports the full screen there; min() keeps the page its normal height everywhere the viewport is already full. */
 @media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
+/* v89: 3D pictures and customer faces */
+.pi{display:block;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.big3{display:block;margin:0 auto 10px;width:200px;height:200px;object-fit:contain}
+.tile.lat{background:color-mix(in srgb,var(--tc) 7%,var(--surface))!important}
+.bx .tile.sm,.tile.sm{padding:0;margin:0}.tile .pi{width:84%;height:84%}
+.sheet-head .icon-btn{flex:none}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc .srow,.rc .srow{padding:0!important;gap:8px;grid-template-columns:auto 1fr;align-items:start}.sc .srow .chipx,.rc .srow .chipx{justify-self:end}
+.sc .sart,.sc.out .sart,.sc.low .sart,.rc .rart:not(.hasph){width:72px!important;height:72px!important;margin:0!important;background:none!important;border-radius:0!important;place-items:center;overflow:visible}
+.sc .sart .pi{width:72px;height:72px}
+.rc .rart:not(.hasph){width:92px!important;height:92px!important}.rc .rart .pi{width:92px;height:92px}
+@media(max-width:379px){.rc .rart:not(.hasph),.rc .rart .pi{width:76px!important;height:76px!important}.whocard .wf img:nth-child(3){display:none}.whorow .mf button{padding:0 10px}}
+.best .tl2{width:72px;height:72px;background:none;margin:6px 0 4px -4px}.best .tl2 .pi{width:72px;height:72px}
+.shart .pi{width:42px;height:42px}
+.lv .lt{gap:4px}.lv .lt .pi{width:18px;height:18px;flex:none;margin:-3px 0 -3px -2px}.lv .chipx{padding:2px 5px;font-size:10.5px}.lv .lt>span:last-child{white-space:nowrap}
+.av.face,.avs .face,.owr .face{overflow:hidden;padding:0;background:color-mix(in srgb,var(--h) 24%,var(--surface))!important}
+.av.face img,.avs .face img,.owr .face img{display:block;width:100%;height:100%;object-fit:cover}
+.avbtn{position:relative;flex:none;border:0;background:none;padding:0;cursor:pointer}
+.avbtn>i{position:absolute;right:-5px;bottom:-5px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 3px 8px -3px rgba(60,20,0,.4)}
+.mf{display:flex;gap:6px}.mf button{flex:1;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:var(--surface);box-shadow:0 0 0 1px var(--line);font:700 14px var(--font-body);color:var(--ink);cursor:pointer}
+.mf button[aria-pressed="true"]{background:var(--tc);color:#fff;box-shadow:none}
+.whorow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.whorow:last-child{border-bottom:0}
+.whorow b{flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.whorow .mf{flex:none}.whorow .mf button{flex:none;padding:0 13px;font-size:13.5px}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.fgrid button{aspect-ratio:1;border:0;padding:0;border-radius:32%;overflow:hidden;cursor:pointer;background:color-mix(in srgb,var(--h) 24%,var(--surface))}
+.fgrid button[aria-pressed="true"]{outline:3px solid var(--tc);outline-offset:2px}
+.fgrid img{display:block;width:100%;height:100%;object-fit:cover}
+#view .whocard{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;margin-bottom:12px}
+#view .bento>.whocard{margin-bottom:0;grid-column:1/-1}
+.whocard .wf{display:flex;flex:none}.whocard .wf img{width:46px;height:46px;border-radius:18px;background:#F6DFC9;box-shadow:0 0 0 2px var(--surface)}.whocard .wf img+img{margin-left:-20px}
+.whocard .wt{flex:1;min-width:0}.whocard h3{font-size:16px;line-height:1.2;margin:0 0 2px}.whocard .actions{margin-top:8px;gap:8px}.whocard .btn{min-height:44px}
 </style></head><body>
 
 <div id="splash" role="presentation" aria-hidden="true"><div id="sp-scene"><div id="sp-ings"><div class="sp-ing"><svg viewBox="-1 -1 26 26" width="52" height="52" aria-hidden="true"><g fill="none" stroke="#FFF4DF" stroke-width="1.938" stroke-linecap="round" stroke-linejoin="round"><path d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3" /><path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7" /><path d="m8 15-2.58-2.58" /></g></svg></div><div class="sp-ing"><svg viewBox="-1 -1 26 26" width="52" height="52" aria-hidden="true"><g fill="none" stroke="#FFF4DF" stroke-width="1.938" stroke-linecap="round" stroke-linejoin="round"><path d="M13 11c0 2.21 -2.239 4 -5 4s-5 -1.79 -5 -4a8 8 0 1 0 16 0a3 3 0 0 0 -6 0" /><path d="M16 8c0 -2 2 -4 4 -4" /></g></svg></div><div class="sp-ing"><svg viewBox="-1 -1 26 26" width="52" height="52" aria-hidden="true"><g fill="none" stroke="#FFF4DF" stroke-width="1.938" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12" /></g></svg></div><div class="sp-ing"><svg viewBox="-1 -1 26 26" width="52" height="52" aria-hidden="true"><g fill="none" stroke="#FFF4DF" stroke-width="1.938" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22c1.25-.987 2.27-1.975 3.9-2.2a5.56 5.56 0 0 1 3.8 1.5 4 4 0 0 0 6.187-2.353 3.5 3.5 0 0 0 3.69-5.116A3.5 3.5 0 0 0 20.95 8 3.5 3.5 0 1 0 16 3.05a3.5 3.5 0 0 0-5.831 1.373 3.5 3.5 0 0 0-5.116 3.69 4 4 0 0 0-2.348 6.155C3.499 15.42 4.409 16.712 4.2 18.1 3.926 19.743 3.014 20.732 2 22" /><path d="M2 22 17 7" /></g></svg></div><div class="sp-ing"><svg viewBox="-1 -1 26 26" width="52" height="52" aria-hidden="true"><g fill="none" stroke="#FFF4DF" stroke-width="1.938" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23" /><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59" /></g></svg></div></div><div id="sp-pot"><svg viewBox="-1 -1 26 26" width="176" height="176" aria-hidden="true"><g fill="none" stroke="#FFF4DF" stroke-width="0.776" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" fill="#C9141C"/><path class="sp-d" d="M2 12h20"/><g id="sp-lid"><path class="sp-d" d="m4 8 16-4"/><path class="sp-d" d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/></g></g></svg></div><div id="sp-flame"><svg viewBox="-1 -1 26 26" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#F5B82E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></g></svg></div><svg id="sp-steam" viewBox="0 0 200 130" aria-hidden="true"><path d="M60 128 C40 100 78 84 58 56 C46 38 62 22 56 4"/><path d="M100 128 C80 96 122 80 100 48 C88 30 106 16 100 0"/><path d="M140 128 C120 102 158 86 138 60 C126 42 142 26 136 8"/></svg><div id="sp-basket"><svg viewBox="-1 -1 26 26" width="118" height="118" aria-hidden="true"><g fill="none" stroke="#FFF4DF" stroke-width="1.017" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9" /><path d="m19 11-4-7" /><path d="M2 11h20" /><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" /><path d="M4.5 15.5h15" /><path d="m5 11 4-7" /><path d="m9 11 1 9" /></g></svg></div><div id="sp-word">BiteMATE</div><div id="sp-greet"><div class="g1"></div><div class="g2"></div></div></div><div id="sp-by"><span>by</span><img src="art/splash/craft.webp" alt="" width="96" height="61"></div></div>
@@ -1138,7 +1169,7 @@ const store={mode:'local',
     try{const raw=localStorage.getItem('kitchenbook');if(raw){const d=JSON.parse(raw);COLS.forEach(c=>{if(Array.isArray(d[c]))S[c]=d[c]});S.settings={...S.settings,...(d.settings||{})}}}catch(e){}
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
     {let ch=false;S.orders.forEach(o=>{if(num(o.deliveryFee)>0&&o.foodTotal!==undefined&&Math.abs(num(o.total)-(num(o.foodTotal)+num(o.deliveryFee)))<.005){o.total=num(o.foodTotal);finalizePay(o);ch=true}});if(ch)this.saveLocal()}
-    READY=true;render();playEnter();checkAlerts(true);
+    READY=true;render();playEnter();checkAlerts(true);setTimeout(warmArt,1500);
   },
   saveLocal(){try{localStorage.setItem('kitchenbook',JSON.stringify(S))}catch(e){toast('Could not save. Phone storage may be full.')}},
   put(col,obj){
@@ -1409,7 +1440,7 @@ function syncOrderMoney(o){
 }
 const ckey=n=>String(n||'').trim().toLowerCase();
 function customers(){
-  const m={};
+  const m=Object.create(null);
   S.orders.forEach(o=>{const k=ckey(o.customer);if(!k)return;const c=m[k]||(m[k]={key:k,name:o.customer.trim(),orders:[],spent:0,owed:0,handle:'',source:''});c.orders.push(o);c.spent+=paidOf(o);c.owed+=owedOf(o)});
   return Object.values(m).map(c=>{c.orders.sort((a,b)=>(b.created||b.due||'').localeCompare(a.created||a.due||'')||(b.ts||0)-(a.ts||0));
     c.orders.forEach(o=>{if(!c.handle&&o.handle)c.handle=o.handle;if(!c.source&&o.source)c.source=o.source;if(!c.address&&o.address){c.address=o.address;c.landmark=o.landmark||''}});c.last=c.orders[0].created||c.orders[0].due||'';return c})
@@ -1678,6 +1709,7 @@ function ingArt(name,cat){
     return 'box';
   }
   if(hasW(n,['rice']))return 'sack';
+  if(hasW(n,['tomato paste','tomato puree','tin tomato','tinned tomato']))return 'tin';
   if(hasW(n,['tomato']))return 'tomato';
   if(hasW(n,['chicken','turkey','wing','drumstick','gizzard']))return 'chicken';
   if(hasW(n,['sausage','hotdog','hot dog','frankfurter']))return 'sausage';
@@ -1698,6 +1730,11 @@ function ingArt(name,cat){
   if(hasW(n,['flour','baking','yeast','starch','semolina','cornmeal']))return 'flour';
   if(/\boil\b/.test(n)||hasW(n,['vinegar','sauce','ketchup','mayo']))return 'oil';
   if(hasW(n,['fish','tuna','shrimp','prawn','sardine','crab']))return 'fish';
+  if(hasW(n,['tilapia','salmon','koobi','momoni','mackerel','herring','red fish']))return 'fish';
+  if(hasW(n,['bread','bun']))return 'bread';
+  if(/\bgari\b|corn dough|cassava dough|oats/.test(n))return 'flour';
+  if(hasW(n,['groundnut','peanut','honey','jam']))return 'jar';
+  if(hasW(n,['butter','margarine','cheese']))return 'milk';
   if(hasW(n,['salt']))return 'salt';
   if(hasW(n,['sugar']))return 'sugar';
   return 'basket';
@@ -1709,6 +1746,10 @@ function recipeArt(r){
   if(hasW(n,['smoothie','juice','zobo','drink','shake','yoghurt','yogurt']))return 'cup';
   if(hasW(n,['salad','coleslaw','slaw']))return 'saladpic';
   if(hasW(n,['jollof']))return 'jollof';
+  if(hasW(n,['waakye']))return 'rice';
+  if(hasW(n,['tilapia']))return 'fish';
+  if(hasW(n,['kelewele','plantain']))return 'plantain';
+  if(hasW(n,['indomie']))return 'assorted';
   if(hasW(n,['fried rice','rice']))return hasW(n,['fried'])?'friedrice':'rice';
   if(hasW(n,['spaghetti','pasta','noodle','macaroni','assorted']))return 'assorted';
   if(hasW(n,['chicken','turkey','grill','suya','barbecue','bbq']))return 'grilled';
@@ -1728,7 +1769,9 @@ const SRC_SVG={
 const srcIcon=s=>`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SRC_SVG[SRC[s]||'dots2']}</svg>`;
 const DISH={jollof:1,friedrice:1,assorted:1,grilled:1,saladpic:1};
 const BARE={coins:1,sparkle:1,flame:1,house:1,wrench:1,van:1,dots:1,jollof:1,friedrice:1,assorted:1,grilled:1,saladpic:1,pepper:1,carrot:1,greens:1,cucumber:1,garlic:1,plantain:1,yam:1,cubes:1,flour:1,meat:1,salt:1,sugar:1,milk:1,sausage:1};
-const tile=(k,cls='',extra='')=>`<span class="tile lat ${cls}">${art(k,cls==='sm'?48:64)}${extra}</span>`;
+/* v89: 3D pictures (made for BiteMATE). pic() is for things: food, packaging, money. art() stays for small line icons in headings. */
+const pic=(k,px)=>`<img class="pi" src="art/icons/${LA[k]||k==='tin'?k:'basket'}.webp" width="${px}" height="${px}" alt="" decoding="sync" draggable="false">`;
+const tile=(k,cls='',extra='')=>`<span class="tile lat ${cls}">${pic(k,cls==='sm'?42:56)}${extra}</span>`;
 const initialsOf=t=>{
   const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
   const first=w=>seg?[...seg.segment(w)][0].segment:[...w][0];
@@ -1737,22 +1780,91 @@ const initialsOf=t=>{
   const a=ws.length>1?[ws[0],ws[ws.length-1]]:[ws[0]];
   return a.map(w=>first(w.replace(/^[^\p{L}]+/u,''))).join('').toUpperCase();
 };
-function avatar(name){
-  const t=String(name||'?').trim(),h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%6,ini=initialsOf(t);
-  return `<span class="av av${h}" aria-hidden="true">${esc(ini)}</span>`;
+/* v89: customer faces. 20 male (m1-m20), 20 female (f1-f20). Nothing is guessed silently: a face only shows once she has confirmed male or female.
+   Saved in S.settings.faces as {customerKey:{g:'m'|'f',n:1-20}}; n 0 means she chose to keep initials. */
+const MALE=new Set('kofi koffi kwame kwami kwesi kwasi kojo kodjo kwadwo kwadjo kwabena kwabina kobina kobena kobby kwaku kweku yaw yao ekow kwamena ebo fiifi komla kodzo kwashie nii paa samuel daniel emmanuel michael joseph isaac prince richard francis eric frank felix ebenezer benjamin stephen steven david patrick george charles john james peter paul philip phillip robert william kelvin kevin bernard albert alfred derrick derick dennis desmond collins clement edward elijah enoch evans gideon godfred godfrey henry joshua kenneth lawrence louis mark martin matthew maxwell nathaniel nicholas nathan raymond reuben ronald rudolph simon solomon theophilus thomas timothy victor vincent andrew anthony abraham aaron caleb christopher jacob jeremiah jonathan jude leonard moses oscar ralph roland rodney seth sylvester tobias walter mohammed muhammad mohammad mohamed ibrahim abdul abdullah abdulai ali yusif yussif yusuf issah iddrisu alhassan mustapha rashid sulemana suleman umar ismail hamza bashiru seidu amadu fuseini tetteh tettey'.split(' '));
+const FEMALE=new Set('ama amma akosua akua akuah adwoa adjoa ajoa araba abena abenaa yaa afua afia efua efia esi ekua ekuwa kuukua akos akosiwa maame afi baaba abigail mary grace elizabeth esther sarah ruth rebecca priscilla patience gifty mavis mercy comfort charity vida joyce janet jennifer jessica juliet juliana linda lydia martha matilda millicent naomi nancy rita rose rosemond rosemary sandra selina sophia stella theresa vera veronica victoria vivian winifred agnes alice anita angela angelina ann anna anne augustina barbara beatrice belinda benedicta bernice bridget caroline catherine cecilia christiana christina cynthia deborah diana dorcas doris dorothy edith emelia emily erica eunice eva evelyn faustina felicia florence francisca freda georgina gladys hannah harriet helena irene jane josephine judith kate leticia lucy margaret marian melissa michelle nadia natasha olivia pearl perpetual philomena portia rachel regina sabina samantha sheila susan sylvia tina tracy ursula zainab fatima fatimah aisha aishatu amina hawa mariam maryam memuna rahinatu rukaya salamatu khadija safia adiza'.split(' '));
+const T_M=new Set('mr bro brother uncle papa daddy alhaji sir'.split(' ')),T_F=new Set('mrs miss ms sis sister auntie aunty aunt mama madam hajia obaapa'.split(' ')),T_REL=new Set('wife wifey husband hubby mum mom mummy mommy mother dad daddy father sister sis brother bro son daughter girlfriend boyfriend friend family aunt auntie aunty uncle and or'.split(' ')),T_ANY=new Set('nana naa dr prof pastor rev engr chef'.split(' '));
+/* title first, then the first name. '' means unclear, so she chooses: surname-first names (Tetteh Grace), couples (Mr & Mrs) and relatives (Kofi's wife) are never guessed. */
+function guessGender(name){
+  let w=String(name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^\p{L}]+/u).filter(Boolean);
+  if(!w.length||/[&+\/]/.test(name)||w.slice(1).some(x=>T_REL.has(x)))return '';if(T_M.has(w[0]))return 'm';if(T_F.has(w[0]))return 'f';
+  if(T_ANY.has(w[0]))w=w.slice(1);
+  const g=MALE.has(w[0])?'m':FEMALE.has(w[0])?'f':'';
+  return g&&w.slice(1).some(x=>(g==='m'?FEMALE:MALE).has(x))?'':g;
 }
-const BIG={
-  recipes:`<ellipse cx="80" cy="108" rx="54" ry="6" fill="#2B1614" opacity=".07"/><path d="M20 58l60 14 60-14v44l-60 14-60-14z" fill="#C9161C"/><path d="M27 60l53 12.500 53-12.500v38l-53 12.500-53-12.500z" fill="#FFF6E8"/><path d="M80 72.500v38" stroke="#EAD7B8" stroke-width="2"/><path d="M40 73l30 7M40 82l30 7M120 73l-30 7M120 82l-30 7" stroke="#EAD7B8" stroke-width="3" stroke-linecap="round"/><path d="M58 52c-8 0-12-8-6-14 1-8 11-11 17-6 4-6 14-6 18 0 6-5 16-2 17 6 6 6 2 14-6 14z" fill="#fff" stroke="#E4D3BD" stroke-width="2.500"/><rect x="59" y="50" width="44" height="9" rx="3.500" fill="#F0E4D4"/><path d="M132 24l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#F5C242"/><path d="M30 28l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#F8CB5C"/>`,
-  orders:`<ellipse cx="80" cy="108" rx="54" ry="6" fill="#2B1614" opacity=".07"/><path d="M92 54h38l4 52H88z" fill="#E5322D"/><path d="M99 54c0-9 3-13 12-13s12 4 12 13" stroke="#B5301F" stroke-width="4" fill="none"/><path d="M42 12h56v90l-9-6-9 6-10-6-10 6-9-6-9 6z" fill="#fff" stroke="#E4D3BD" stroke-width="2.500"/><circle cx="70" cy="36" r="13" fill="#2FA56C"/><path d="M63.500 36.500l5 5 9-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 64h32M54 76h24M54 88h28" stroke="#EAD7B8" stroke-width="4" stroke-linecap="round"/><path d="M112 76c-6-5-12 1-6 7l6 5 6-5c6-6 0-12-6-7z" fill="#fff"/>`,
-  stock:`<ellipse cx="80" cy="108" rx="54" ry="6" fill="#2B1614" opacity=".07"/><path d="M44 28c0-12 6-18 14-18" stroke="#2FA56C" stroke-width="0" fill="none"/><circle cx="52" cy="50" r="17" fill="#E5322D"/><path d="M52 36c-3-1-7 0-9-2 3-.5 5-2 6-4 1 2 2 3 3 3 1 0 2-1 3-3 1 2 3 3.500 6 4-2 2-6 1-9 2z" fill="#2FA56C"/><path d="M82 24l14 38-9 3z" fill="#F2994A"/><path d="M86 24c-3-8-1-14 4-16 1 6 0 11-4 16zM86 24c5-6 11-6 14-3-3 5-8 6-14 3z" fill="#2FA56C"/><ellipse cx="116" cy="52" rx="16" ry="13" fill="#F5C242"/><path d="M132 52c3 0 4-1 5-2" stroke="#E0A81F" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M28 62h104l-8 42H36z" fill="#C98B52"/><path d="M33 78h94M36 92h88" stroke="#A86F3C" stroke-width="3"/><rect x="24" y="58" width="112" height="11" rx="5" fill="#DDA26A"/>`,
-  money:`<ellipse cx="80" cy="108" rx="54" ry="6" fill="#2B1614" opacity=".07"/><path d="M34 80v10c0 8 12 14 28 14s28-6 28-14V80z" fill="#E09A14"/><ellipse cx="62" cy="80" rx="28" ry="11" fill="#F8CB5C"/><path d="M34 62v10c0 8 12 14 28 14s28-6 28-14V62z" fill="#E09A14"/><ellipse cx="62" cy="62" rx="28" ry="11" fill="#FBD978"/><ellipse cx="62" cy="62" rx="18" ry="6.500" fill="none" stroke="#E7A81F" stroke-width="2.500"/><path d="M118 104V70" stroke="#2FA56C" stroke-width="5" stroke-linecap="round"/><path d="M118 80c-14 0-20-8-20-18 14 0 20 7 20 18zM118 70c12-1 20-7 22-18-13 0-21 6-22 18z" fill="#34A56F"/><circle cx="126" cy="106" r="0" fill="none"/>`,
-  customers:`<ellipse cx="80" cy="108" rx="54" ry="6" fill="#2B1614" opacity=".07"/><circle cx="58" cy="54" r="20" fill="#F6C9B8"/><path d="M22 106c0-22 16-32 36-32s36 10 36 32z" fill="#E5322D"/><path d="M40 52c0-12 8-20 18-20 12 0 20 8 20 20-8-4-16-8-22-12-4 6-10 10-16 12z" fill="#2B1614"/><path d="M42 36c-6-1-9-7-5-12 0-6 7-9 12-5 3-5 11-5 14 0 5-3 11 0 11 6 3 5 0 10-6 11z" fill="#fff" stroke="#E4D3BD" stroke-width="2.500"/><rect x="43" y="34" width="30" height="7" rx="3" fill="#F0E4D4"/><circle cx="108" cy="58" r="17" fill="#E8B898"/><path d="M78 106c0-20 13-29 30-29s30 9 30 29z" fill="#2FA56C"/><path d="M92 54c0-10 7-17 16-17s16 7 16 17c-6-3-12-6-17-9-4 5-9 8-15 9z" fill="#2B1614"/><path d="M80 22c-5-5-12 1-6 8l6 6 6-6c6-7-1-13-6-8z" fill="#E5322D" transform="translate(40 -6) scale(.9)"/>`,
-  done:`<ellipse cx="80" cy="108" rx="54" ry="6" fill="#2B1614" opacity=".07"/><circle cx="80" cy="60" r="38" fill="#2FA56C"/><circle cx="80" cy="60" r="38" fill="#fff" opacity=".12"/><path d="M62 61l13 13 25-27" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="30" r="5" fill="#F5C242"/><circle cx="136" cy="38" r="4" fill="#E5322D"/><circle cx="128" cy="96" r="5" fill="#F2994A"/><circle cx="26" cy="88" r="4" fill="#4FA3D9"/><path d="M142 72l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#F5C242"/>`
-};
-const BIGLA={"done": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />", "customers": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><circle cx=\"9\" cy=\"7\" r=\"4\" />", "money": "<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\" /><path d=\"M15 6h1v4\" /><path d=\"m6.134 14.768.866-.5 2 3.464\" /><circle cx=\"16\" cy=\"8\" r=\"6\" />", "stock": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /><path d=\"M12 22V12\" /><polyline points=\"3.29 7 12 12 20.71 7\" /><path d=\"m7.5 4.27 9 5.15\" />", "orders": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /><path d=\"M12 11h4\" /><path d=\"M12 16h4\" /><path d=\"M8 11h.01\" /><path d=\"M8 16h.01\" />", "recipes": "<path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" />"};
-const BIGPHOTO={};
-const big=k=>`<span class="bigla" aria-hidden="true"><svg viewBox="0 0 24 24" width="84" height="84"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${BIGLA[k]||BIGLA.done}</g></svg></span>`;
-
+const faceRec=n=>{const f=S.settings.faces||{},k=ckey(n);const r=Object.prototype.hasOwnProperty.call(f,k)?f[k]:null;return r&&(/^[mf]$/.test(r.g)||(r.g===''&&!r.n))?r:null};
+const faceSrc=f=>f&&/^[mf]$/.test(f.g)&&f.n>=1&&f.n<=20?`art/avatars/${f.g}${f.n|0}.webp`:'';
+const nameSum=n=>[...String(n)].reduce((a,c)=>a+c.codePointAt(0),0);
+/* least-used face of that gender among current customers, so none repeats until all 20 are out */
+function freeFace(g,name,plan=[]){
+  const use=Array(21).fill(0),k0=ckey(name),add=f=>{if(f&&f.g===g&&f.n>=1&&f.n<=20)use[f.n|0]++};
+  new Set(customers().map(c=>c.key)).forEach(k=>{const f=k===k0?null:faceRec(k);add(f)});plan.forEach(add);
+  const low=Math.min(...use.slice(1)),st=nameSum(k0)%20,late=g==='m'?[8]:[2,4,17];let last=0; /* the older faces and the hijabs are handed out last; she can still pick them */
+  for(let i=0;i<20;i++){const n=(st+i)%20+1;if(use[n]!==low)continue;if(late.includes(n)){last=last||n;continue}return n}
+  return last;
+}
+function setFace(name,g,n){const k=ckey(name);if(!k)return;S.settings.faces={...(S.settings.faces||{}),[k]:{g,n:n||freeFace(g,name)}}}
+function avatar(name,cls=''){
+  const t=String(name||'?').trim(),h=nameSum(t)%6,src=faceSrc(faceRec(t));
+  return `<span class="av av${h} ${cls}${src?' face':''}" aria-hidden="true">${src?`<img src="${src}" data-i="${esc(initialsOf(t))}" alt="" decoding="sync" draggable="false">`:esc(initialsOf(t))}</span>`;
+}
+const dotFace=n=>{const src=faceSrc(faceRec(n));return src?`<i class="face av${nameSum(String(n).trim())%6}"><img src="${src}" alt="" decoding="sync"></i>`:`<i style="background:${avColor(n)}">${esc((n.trim()[0]||'?').toUpperCase())}</i>`};
+const PEN='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg>';
+const mfRow=(act,g='')=>`<div class="mf">${[['m','Male'],['f','Female']].map(([v,l])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>`;
+const mfPress=(el,g)=>el.querySelectorAll('.mf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===g));
+const faceless=()=>customers().filter(c=>!faceRec(c.name));
+function whoCard(today){
+  const n=faceless().length;if(!n||(today&&S.settings.whoSeen))return '';
+  return `<div class="${today?'bx full ':'card '}whocard"><span class="wf" aria-hidden="true">${['f12','m2','f6'].map(f=>`<img src="art/avatars/${f}.webp" alt="" decoding="sync">`).join('')}</span><div class="wt"><h3>${today?'Put a face to your customers':n===1?'1 customer has no picture':n+' customers have no picture'}</h3><p class="meta">Say who is male or female and each one gets a picture.</p><div class="actions"><button type="button" class="btn small primary" data-act="who">${today?'Start':'Add pictures'}</button>${today?'<button type="button" class="btn small" data-act="who-later">Not now</button>':''}</div></div></div>`;
+}
+let WHO={},WHO_TOUCHED=false,WHO_FOR='',WHO_OLD='',FACE={};
+/* she corrected the spelling of a customer's only order: same person, so the face moves with the name */
+const renamed=name=>{const f=WHO_OLD&&WHO_OLD!==ckey(name)&&S.orders.filter(o=>ckey(o.customer)===WHO_OLD).length===1&&faceRec(WHO_OLD);return f||null};
+const whoPic=(name,f)=>{const src=faceSrc(f);return `<span class="av av${nameSum(name.trim())%6}${src?' face':''}">${src?`<img src="${src}" alt="" decoding="sync">`:esc(initialsOf(name))}</span>`};
+function whoSheet(){
+  const L=faceless();if(!L.length)return;WHO=Object.create(null);
+  L.forEach(c=>{const g=guessGender(c.name);WHO[c.key]=g?{g,n:freeFace(g,c.name,Object.values(WHO))}:null});
+  sheet("Who's who",`<p class="meta" style="margin:0 0 6px">Clear names are filled in for you. Check them, and tap Male or Female for the rest. Anyone you skip keeps their initials.</p>
+  <div class="wholist">${L.map(c=>{const f=WHO[c.key];return `<div class="whorow" data-key="${esc(c.key)}" data-name="${esc(c.name)}" data-g="${f?f.g:''}"><span class="wp">${whoPic(c.name,f)}</span><b>${esc(c.name)}</b>${mfRow('who-set',f?f.g:'')}</div>`}).join('')}</div>`,
+  ()=>{const got=Object.values(WHO).filter(Boolean),faces={...(S.settings.faces||{})};Object.entries(WHO).forEach(([k,f])=>{faces[k]=f?{g:f.g,n:f.n}:{g:'',n:0}});S.settings.faces=faces;
+    const twin=k=>{const f=faces[k];return customers().some(c=>{const x=c.key!==k&&faceRec(c.name);return x&&x.g===f.g&&x.n===f.n})};
+    Object.entries(WHO).forEach(([k,f])=>{if(f&&twin(k)){const was=f.n;faces[k].n=freeFace(f.g,k);if(twin(k))faces[k].n=was}});S.settings.whoSeen=true;store.putSettings();
+    toast(got.length?got.length+(got.length===1?' picture':' pictures')+' added':'Saved. Everyone keeps their initials')});
+}
+function whoSet(row,g){
+  const k=row.dataset.key,name=row.dataset.name;WHO[k]=null;WHO[k]=g?{g,n:freeFace(g,name,Object.values(WHO))}:null;
+  row.dataset.g=g;mfPress(row,g);row.querySelector('.wp').innerHTML=whoPic(name,WHO[k]);
+}
+/* new-order form: asked once, only for a customer she has not answered for */
+function syncWho(){
+  const box=$('#whoBox'),inp=$('#f_customer');if(!box||!inp)return;const name=inp.value.trim(),k=ckey(name);
+  if(WHO_TOUCHED&&k!==WHO_FOR&&!k.startsWith(WHO_FOR+' '))WHO_TOUCHED=false; /* a tap belongs to the person it was made for */
+  box.hidden=!name||k===WHO_OLD||!!faceRec(name);if(box.hidden){WHO_TOUCHED=false;$('#f_who').value='';mfPress(box,'');return}
+  $('#whoQ').textContent=`Is ${name} male or female?`;
+  if(!WHO_TOUCHED){const o=renamed(name),g=guessGender(name)||(o?o.g:'');$('#f_who').value=g;mfPress(box,g)}
+}
+function saveWho(name,g){
+  if($('#whoBox').hidden||faceRec(name))return;const o=renamed(name),keep=o&&o.g===g,F={...(S.settings.faces||{})};
+  if(o){delete F[WHO_OLD];S.settings.faces=F}
+  if(keep)F[ckey(name)]=o;else if(/^[mf]$/.test(g)){setFace(name,g);return}else F[ckey(name)]={g:'',n:0};
+  S.settings.faces=F;
+}
+function faceSheet(key){
+  const c=customers().find(x=>x.key===key);if(!c)return;const f=faceRec(c.name);FACE={name:c.name,g:(f&&f.g)||guessGender(c.name),cur:f&&f.n?f.g+f.n:''};
+  sheet('Picture for '+c.name,`${mfRow('face-g',FACE.g)}<div class="fgrid"></div><button type="button" class="btn" style="width:100%" data-act="face-none">Use initials instead</button>`,null);faceGrid(FACE.g);
+}
+function faceGrid(g){
+  FACE.g=g;const box=$('#sheet');if(!box)return;mfPress(box,g);if(!g){box.querySelector('.fgrid').innerHTML='<p class="meta" style="grid-column:1/-1">Tap Male or Female to see the pictures.</p>';return}
+  box.querySelector('.fgrid').innerHTML=[...Array(20)].map((_,i)=>`<button type="button" class="av${nameSum(FACE.name.trim())%6}" data-act="face-set" data-v="${i+1}" aria-pressed="${FACE.cur===g+(i+1)}" aria-label="${g==='m'?'Male':'Female'} picture ${i+1}"><img src="art/avatars/${g}${i+1}.webp" alt=""></button>`).join('');
+}
+/* keep her pictures decoded so lists never flash when they redraw */
+addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG')return;if(i.dataset.i){const p=i.parentNode;p.classList.remove('face');p.textContent=i.dataset.i}else if(i.matches('.pi,.big3'))i.style.visibility='hidden'},true);
+const WARM=[];
+function warmArt(){const u=new Set();S.stock.forEach(x=>u.add('icons/'+ingArt(x.name,x.category)));S.recipes.forEach(r=>u.add('icons/'+recipeArt(r)));['coins','dots','basket','box','van'].forEach(k=>u.add('icons/'+k));
+  customers().slice(0,40).forEach(c=>{const f=faceSrc(faceRec(c.name));if(f)u.add(f.slice(4,-5))});u.forEach(k=>{const i=new Image();i.src='art/'+k+'.webp';WARM.push(i)})}
+const EMPTY=['orders','stock','recipes','money','customers','done'];
+const big=k=>`<img class="big3" src="art/empty/${EMPTY.includes(k)?k:'done'}.webp" width="200" height="200" alt="" decoding="sync" draggable="false">`;
 const empty=(t,s,k)=>`<div class="empty">${k?big(k):''}<b>${t}</b>${s}</div>`;
 
 function vRecipes(){
@@ -1762,7 +1874,7 @@ function vRecipes(){
   ${S.recipes.length?`<div class="field"><input type="search" id="q" placeholder="Search recipes" value="${esc(U.q)}" aria-label="Search recipes"></div>`:''}
   <div class="grid2">${list.map(r=>{
     const short=(r.ingredients||[]).filter(i=>{const s=findStock(i.name),n=needIn(i,s);return s&&n!==null&&s.qty<n}),c=recipeCost(r);
-    return `<button class="card click rc" data-act="open-recipe" data-id="${r.id}"><span class="rart">${art(recipeArt(r),104)}</span><h3>${esc(r.name)}</h3><div class="meta">${esc(r.category||'')}${r.servings?', serves '+esc(r.servings):''}</div>${num(r.price)>0?`<div class="rp"><b>${fmt(r.price)}</b>${c.perPortion>0?`<span>costs ${fmt(c.perPortion)}</span>`:''}</div>`:(c.perPortion>0?`<div class="rp"><span>costs ${fmt(c.perPortion)} a portion</span></div>`:'')}${short.length?`<span class="pill warn" style="margin-top:6px;align-self:flex-start">Short on ${esc(short[0].name)}${short.length>1?' +'+(short.length-1):''}</span>`:''}</button>`}).join('')
+    return `<button class="card click rc" data-act="open-recipe" data-id="${r.id}"><span class="rart">${pic(recipeArt(r),88)}</span><h3>${esc(r.name)}</h3><div class="meta">${esc(r.category||'')}${r.servings?', serves '+esc(r.servings):''}</div>${num(r.price)>0?`<div class="rp"><b>${fmt(r.price)}</b>${c.perPortion>0?`<span>costs ${fmt(c.perPortion)}</span>`:''}</div>`:(c.perPortion>0?`<div class="rp"><span>costs ${fmt(c.perPortion)} a portion</span></div>`:'')}${short.length?`<span class="pill warn" style="margin-top:6px;align-self:flex-start">Short on ${esc(short[0].name)}${short.length>1?' +'+(short.length-1):''}</span>`:''}</button>`}).join('')
     ||(S.recipes.length?empty('No match','Try a different word.'):empty('Your recipe book is empty','Add your first recipe. List its ingredients so stock can update when you cook.','recipes'))}</div>`;
 }
 const STAGES=['New','Preparing','Ready','Delivered'];
@@ -1806,7 +1918,7 @@ function vCustomersList(){
   const row=(c,lead,right)=>`<button class="card click" data-act="view-customer" data-key="${esc(c.key)}"><div class="crow">${lead}${avatar(c.name)}<div class="grow"><h3>${esc(c.name)}</h3><div class="meta">${c.orders.length} ${c.orders.length===1?'order':'orders'}, paid ${fmt(c.spent)}${c.source?', '+esc(c.source):''}${c.handle?' '+esc(c.handle):''}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${right}</div></div></button>`;
   if(!top){
     const list=all.filter(hit);
-    return head+`<div class="list">${list.map(c=>row(c,'',`${c.owed>0?`<span class="pill warn">Owes ${fmt(c.owed)}</span>`:''}${regular(c)}`)).join('')||(all.length?empty('No match','Try a different name.'):empty('No customers yet','Customers appear here automatically when you log orders.','customers'))}</div>`;
+    return head+(q?'':whoCard())+`<div class="list">${list.map(c=>row(c,'',`${c.owed>0?`<span class="pill warn">Owes ${fmt(c.owed)}</span>`:''}${regular(c)}`)).join('')||(all.length?empty('No match','Try a different name.'):empty('No customers yet','Customers appear here automatically when you log orders.','customers'))}</div>`;
   }
   const month=U.custPeriod==='month';
   const ranked=all.filter(hit).map(c=>{const os=month?c.orders.filter(o=>(o.created||o.due||'').startsWith(ym)):c.orders;return {c,os,paid:os.reduce((t,o)=>t+paidOf(o),0)}})
@@ -1821,7 +1933,7 @@ function vCustomerPage(key){
   const first=c.name.split(/\s+/)[0],open=c.orders.filter(o=>o.status!=='Delivered'),done=c.orders.filter(o=>o.status==='Delivered');
   const delivered=c.orders.length;
   return `<div class="bar">${back}</div>
-  <div class="profile">${avatar(c.name).replace('class="av','class="av big')}<div style="min-width:0"><h2>${esc(c.name)}</h2><div class="meta">${c.source?esc(c.source):'No source yet'}${c.handle?', '+esc(c.handle):''}${c.orders.length>=3?'':''}</div>${c.orders.length>=3?'<span class="pill" style="margin-top:6px">Regular</span>':''}</div></div>
+  <div class="profile"><button type="button" class="avbtn" data-act="face-pick" data-key="${esc(c.key)}" aria-label="Change the picture for ${esc(c.name)}">${avatar(c.name,'big')}<i aria-hidden="true">${PEN}</i></button><div style="min-width:0"><h2>${esc(c.name)}</h2><div class="meta">${c.source?esc(c.source):'No source yet'}${c.handle?', '+esc(c.handle):''}${c.orders.length>=3?'':''}</div>${c.orders.length>=3?'<span class="pill" style="margin-top:6px">Regular</span>':''}</div></div>
   <div class="stats"><div><b>${delivered}</b><span>${delivered===1?'order':'orders'}</span></div><div><b>${fmt(c.spent)}</b><span>paid</span></div><div class="${c.owed>0?'owes':''}"><b>${fmt(c.owed)}</b><span>owes</span></div></div>
   ${c.address?`<div class="card" style="margin:0 0 14px"><div class="meta">Last delivery address</div><div class="addr" style="margin:4px 0 0;font-weight:600">${PIN}<span>${esc(addrLine(c))}</span></div><div class="actions" style="margin-top:10px"><a class="btn small" href="${mapsUrl(c.address)}" target="_blank" rel="noopener">Directions</a><button class="btn small" data-act="copy" data-text="${esc(addrLine(c))}">Copy address</button></div></div>`:''}
   <div class="actions" style="margin:0 0 4px"><button class="btn primary" data-act="new-order-for" data-key="${esc(c.key)}">New order for ${esc(first)}</button>${c.owed>0?`<button class="btn" data-act="copy" data-text="${esc(`Hi ${first}, a friendly reminder that ${fmt(c.owed)} is still left to pay${c.orders.filter(o=>owedOf(o)>0).length>1?' across your orders':' for your order'}. Thank you!`)}">Copy reminder</button>`:''}</div>
@@ -1873,7 +1985,7 @@ function vStock(){
   <div class="grid2">${list.map(x=>{
     const st=stockState(x),pct=Math.max(0,Math.min(1,x.qty/Math.max(x.low*3,x.qty,1)));
     return `<button class="card click sc ${st}" data-sid="${x.id}" data-act="update-stock" data-id="${x.id}" aria-label="${esc(x.name)}, ${fmtN(x.qty)} ${esc(x.unit)}${st==='ok'?'':st==='out'?', finished':', running low'}. Tap to update.">
-      <i class="sdot ${st}"></i><span class="sart">${art(ingArt(x.name,x.category),92)}</span>
+      <i class="sdot ${st}"></i><span class="sart">${pic(ingArt(x.name,x.category),64)}</span>
       <span class="nm">${esc(x.name)}</span>
       <span class="sq"><b class="rn" data-rk="q${x.id}">${fmtN(x.qty)}</b> ${esc(x.unit)}</span>
       <span class="meter ${st}"><i style="--p:${pct.toFixed(3)}"></i></span>
@@ -1883,7 +1995,7 @@ function vStock(){
 function shopRow(i){
   const done=!!i.done;
   return `<div class="srow2 ${done?'done':''}" data-hid="${i.id}"><button class="tick" data-act="shop-tick" data-id="${i.id}" role="checkbox" aria-checked="${done}" aria-label="${done?'Put back on the list':'Mark as bought'}: ${esc(i.name)}">${TICK}</button>
-    <span class="shart">${art(ingArt(i.name,i.cat==='pack'?'Packaging':'Ingredient'),44)}</span><button class="main" data-act="shop-edit" data-id="${i.id}"><b>${esc(i.name)}</b><span class="meta" style="display:block">${fmtN(i.qty)}${i.unit?' '+esc(i.unit):''}${num(i.unitPrice)>0&&num(i.qty)>0?' × '+fmt(i.unitPrice):''}${i.auto&&!done?', added because stock is low':''}</span></button>
+    <span class="shart">${pic(ingArt(i.name,i.cat==='pack'?'Packaging':'Ingredient'),44)}</span><button class="main" data-act="shop-edit" data-id="${i.id}"><b>${esc(i.name)}</b><span class="meta" style="display:block">${fmtN(i.qty)}${i.unit?' '+esc(i.unit):''}${num(i.unitPrice)>0&&num(i.qty)>0?' × '+fmt(i.unitPrice):''}${i.auto&&!done?', added because stock is low':''}</span></button>
     <span class="amt">${num(i.price)>0?fmt(i.price):'<span class="meta">no price</span>'}</span>${done?'':`<button class="xbtn" data-act="shop-rm" data-id="${i.id}" aria-label="Remove ${esc(i.name)} from the list">${ICON_X}</button>`}</div>`;
 }
 function vShopping(){
@@ -2145,13 +2257,14 @@ function syncDelivery(){
   $('#totalLine').innerHTML=fee>0?`The customer owes you <b>${fmt(food)}</b>. The delivery fee of ${fmt(fee)} is paid to the rider separately and is not part of that.`:`The customer owes you <b>${fmt(food)}</b>`;
 }
 function applyZoneFee(){const z=$('#f_zone'),v=$('#f_veh'),f=$('#f_fee');if(!z||!z.value)return;const fee=zoneFee(z.value,v.value);f.value=fee>0?fee:''}
-function orderForm(o={}){
+function orderForm(o={}){WHO_TOUCHED=false;WHO_FOR='';WHO_OLD=o.id?ckey(o.customer):'';
   const newId=o.id||uid();
   ADDR={saved:o.address?null:savedFor(o.customer),mode:null,confirmable:!o.address};
   const zs=zones(),cz=zs.find(z=>z.name===o.zone),del0=(o.delivery||'Pickup')==='Delivery';
   const dl=`<datalist id="custnames">${customers().map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>`;
   sheet(o.id?'Edit order':'Log an order',`${dl}
   <div class="field"><label for="f_customer">Customer name</label><input type="text" id="f_customer" name="customer" list="custnames" autocomplete="off" autocapitalize="words" enterkeyhint="next" required value="${esc(o.customer||'')}"></div>
+  <div class="field" id="whoBox" hidden><label><span id="whoQ" style="font:inherit;color:inherit">New customer: male or female?</span><span class="hint">This picks their picture. You can skip it.</span></label><input type="hidden" id="f_who" name="who" value="">${mfRow('who-form')}</div>
   <div class="field"><label for="f_items">What did they order?</label><textarea id="f_items" name="items" required rows="2" placeholder="e.g. Jollof with chicken x3, fried rice x2">${esc(o.items||'')}</textarea></div>
   ${S.recipes.length?`<div class="field"><label>Which of your recipes? (optional)<span class="hint">Add them to take ingredients off stock when you start cooking, and to work out the price.</span></label><div id="lines">${(o.lines||[]).map(lineRow).join('')}</div><div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-act="add-line">Add a recipe</button><button type="button" class="btn small soft" data-act="calc-total">Work out the price</button></div></div>`:''}
   <div class="field" id="psizeBox" hidden><label>Pack size<span class="hint">Picked from your words. Tap to change it.</span></label><input type="hidden" id="f_psize" name="psize" value="${esc(o.packSize||'')}"><div class="szrow">${sizePairs().map(([k,l])=>`<button type="button" data-act="psize" data-v="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div class="szhint" id="psizeHint"></div></div>
@@ -2189,9 +2302,10 @@ function orderForm(o={}){
     const rec={id:newId,ts:o.ts||Date.now(),created:o.created||todayISO(),customer:name,source:fd.get('source'),handle:fd.get('handle').trim(),items:fd.get('items').trim(),lines,stockTaken:!!o.stockTaken,foodTotal:food,deliveryFee:fee,total,due:fd.get('due'),status:fd.get('status'),delivery:fd.get('delivery'),vehicle:del?fd.get('vehicle'):'',zone:zn,address,landmark,addrConfirmed:del?(ADDR.confirmable&&ADDR.saved?(ADDR.mode==='same'?'same':'changed'):'new'):'',packSize:(o.stockTaken?o.packSize:fd.get('psize'))||o.packSize||'',packUsed:o.packUsed||[],notes:fd.get('notes').trim(),payments:o.id?payList(o):(dep>0?[{id:'p0',amount:dep,date:todayISO()}]:[]),example:false};finalizePay(rec);
     let msg='Order saved';
     if(rec.status!=='New'&&!rec.stockTaken&&lines.length){if(takeStockForOrder(rec)){msg=takeStockForOrder.pack.length?'Order saved. Ingredients and packaging taken off stock.':'Order saved. Ingredients taken off stock.';rec.packUsed=takeStockForOrder.pack;rec.packSize=takeStockForOrder.size}if(takeStockForOrder.skipped.length)msg=msg.replace(/\.$/,'')+'. Not taken off: '+takeStockForOrder.skipped.join(', ')+' (set its cups in Stock).';rec.stockTaken=true}
+    saveWho(name,fd.get('who')||'');
     store.put('orders',rec);syncOrderMoney(rec);toast(msg);
   });
-  syncDelivery();
+  syncDelivery();syncWho();
 }
 function paySheet(id){
   const o=byId('orders',id);if(!o)return;
@@ -2311,6 +2425,14 @@ document.addEventListener('click',e=>{
     case 'md-tab':U.mdTab=t.dataset.v;mdRefresh();break;
     case 'md-week':U.mdWeek=+t.dataset.i;mdRefresh();break;
     case 'md-month':{const d=new Date(U.mdMonth+'-01T00:00');d.setMonth(d.getMonth()+ +t.dataset.v);const n=d.getFullYear()+'-'+pad(d.getMonth()+1);if(n<=todayISO().slice(0,7)){U.mdMonth=n;mdRefresh()}break}
+    case 'who':whoSheet();break;
+    case 'who-later':S.settings.whoSeen=true;store.putSettings();break;
+    case 'who-form':{const v=$('#f_who').value===t.dataset.v?'':t.dataset.v;WHO_TOUCHED=true;WHO_FOR=ckey($('#f_customer').value);$('#f_who').value=v;mfPress($('#whoBox'),v);break}
+    case 'who-set':{const r=t.closest('.whorow');whoSet(r,r.dataset.g===t.dataset.v?'':t.dataset.v);break}
+    case 'face-pick':faceSheet(t.dataset.key);break;
+    case 'face-g':faceGrid(t.dataset.v);break;
+    case 'face-set':setFace(FACE.name,FACE.g,+t.dataset.v);closeSheet();store.putSettings();toast('Picture changed');break;
+    case 'face-none':S.settings.faces={...S.settings.faces,[ckey(FACE.name)]:{g:FACE.g||'',n:0}};closeSheet();store.putSettings();toast('Back to initials');break;
     case 'psize':{$('#f_psize').value=t.dataset.v;syncPackSize(true);break}
     case 'rp-pick':setFormPhoto('lib:'+t.dataset.lid);break;
     case 'rp-clear':setFormPhoto('');break;
@@ -2389,7 +2511,7 @@ document.addEventListener('change',e=>{
   e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(!['recipes','orders','stock','money'].every(c=>Array.isArray(d[c])))throw 0;COLS.forEach(c=>S[c]=Array.isArray(d[c])?d[c]:[]);S.settings={...S.settings,...(d.settings||{})};store.saveLocal();closeSheet();checkAlerts(true);render();toast('Backup restored')}).catch(()=>toast('That file is not a BiteMATE backup'));
 });
 document.addEventListener('focusin',e=>{if(e.target.name==='in_unit'&&e.target.value&&e.target.select)setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
-document.addEventListener('input',e=>{const id=e.target.id;if(id==='f_total'||id==='f_fee'){syncDelivery();return}if(id==='q'||id==='cq'){if(id==='q')U.q=e.target.value;else U.cq=e.target.value;const p=e.target.selectionStart;render();const q=$('#'+id);if(q){q.focus();q.setSelectionRange(p,p)}}});
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='f_customer')syncWho();if(id==='f_total'||id==='f_fee'){syncDelivery();return}if(id==='q'||id==='cq'){if(id==='q')U.q=e.target.value;else U.cq=e.target.value;const p=e.target.selectionStart;render();const q=$('#'+id);if(q){q.focus();q.setSelectionRange(p,p)}}});
 const toTop=()=>{const e=document.getElementById('scroller');if(e)e.scrollTop=0};
 function route(){const h=location.hash.slice(1),parts=h.split('/'),t=parts[0];U.tab=TABS.includes(t)?t:'today';U.cust=(U.tab==='orders'&&parts[1]==='customer'&&parts[2])?decodeURIComponent(parts.slice(2).join('/')):null;if(U.cust)U.orderF='customers';U.shop=(U.tab==='stock'&&parts[1]==='shopping');render();toTop()}
 addEventListener('hashchange',route);
@@ -2523,7 +2645,7 @@ function vToday(){
   const ratio=s=>Math.max(0,Math.min(1,s.qty/Math.max(s.low*3,s.qty,1)));
   const st=S.stock.slice().sort((a,b)=>ratio(a)-ratio(b)).slice(0,3);
   const c5=`<button class="bx" data-act="go-tab" data-v="stock" aria-label="Stock: ${L.length?L.map(s=>s.name+(stockState(s)==='out'?' finished':' low')).join(', '):'nothing running low'}"><span class="hd" style="pointer-events:none"><h3>Stock</h3><span class="chev">${ICON_R}</span></span>
-    ${st.length?st.map(s=>{const k=stockState(s),p=ratio(s);return `<span class="lv" style="display:block"><span class="lt">${art(ingArt(s.name,s.cat),24)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</span>${k!=='ok'?`<span class="chipx ${k==='low'?'lo':''}">${k==='out'?'Out':'Low'}</span>`:''}<span>${fmtN(s.qty)}${s.unit?' '+esc(s.unit):''}</span></span><span class="bar2" style="display:block"><i class="${k==='ok'?'':k==='low'?'lo':'out'}" style="width:${Math.max(4,p*100)}%"></i></span></span>`}).join(''):`<span class="none">${art('box',24)}<span>Add what's in your pantry.</span></span>`}</button>`;
+    ${st.length?st.map(s=>{const k=stockState(s),p=ratio(s);return `<span class="lv" style="display:block"><span class="lt">${pic(ingArt(s.name,s.cat),24)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</span>${k!=='ok'?`<span class="chipx ${k==='low'?'lo':''}">${k==='out'?'Out':'Low'}</span>`:''}<span>${fmtN(s.qty)}${s.unit?' '+esc(s.unit):''}</span></span><span class="bar2" style="display:block"><i class="${k==='ok'?'':k==='low'?'lo':'out'}" style="width:${Math.max(4,p*100)}%"></i></span></span>`}).join(''):`<span class="none">${art('box',24)}<span>Add what's in your pantry.</span></span>`}</button>`;
   const n=dueT.length+S.orders.filter(o=>o.status==='Delivered'&&o.due===td).length,ready=S.orders.filter(o=>o.due===td&&(o.status==='Ready'||o.status==='Delivered')).length,C=2*Math.PI*38;
   const c6=`<button class="bx w" data-act="go-tab" data-v="orders" aria-label="${n?`${ready} of ${n} orders due today are ready`:'Nothing due today'}"><span class="hd" style="pointer-events:none"><h3>Due today</h3></span>
     <span class="dring"><span class="rg"><svg viewBox="0 0 92 92" aria-hidden="true"><circle class="rb" cx="46" cy="46" r="38"/>${ready?`<circle class="rf" cx="46" cy="46" r="38" style="stroke-dasharray:${(ready/n*C).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg>
@@ -2531,7 +2653,7 @@ function vToday(){
   const bs=bestSeller();let c7='<div></div>';
   if(bs){const rc=recipeCost(bs.r),pr=num(bs.r.price),keep=pr-rc.perPortion;
     c7=`<button class="bx r best" data-act="go-tab" data-v="recipes" aria-label="Best seller: ${esc(bs.r.name)}"><span class="k">${bs.n?'Best seller':'Recipe'}</span>
-      <span class="tl2">${art(recipeArt(bs.r),38)}</span><span class="nm2">${esc(bs.r.name)}</span>
+      <span class="tl2">${pic(recipeArt(bs.r),56)}</span><span class="nm2">${esc(bs.r.name)}</span>
       <span class="plt"><span class="m" data-rk="t-plate" data-rf="1">${pr>0?fmt(pr):'—'}</span><small>/ plate</small></span>
       ${pr>0&&rc.perPortion>0?`<span class="k">you keep ${fmt(Math.max(0,keep))}</span>`:''}</button>`}
   const d0=new Date();const dow=(d0.getDay()+6)%7;const mon=new Date(d0);mon.setDate(d0.getDate()-dow);
@@ -2541,9 +2663,9 @@ function vToday(){
     <span class="wk" data-di="${dow}"><span class="pl" style="transform:translateX(${dow*100}%)"></span>${days.map((d,i)=>`<span class="d ${i===dow?'on':''}"><small>${d.l}</small><b>${d.dd}</b><span class="dots">${'<i></i>'.repeat(Math.min(3,d.n))}</span></span>`).join('')}</span></button>`;
   const cs=customers(),owing=cs.filter(c=>c.owed>0);
   const c9=cs.length?`<button class="bx full" data-act="go-owing" aria-label="Customers: ${cs.length}${owing.length?`, ${owing.length} owe you ${fmt(owing.reduce((t,c)=>t+c.owed,0))}`:''}"><span class="hd" style="pointer-events:none"><h3>Customers</h3><span class="chev">${ICON_R}</span></span>
-    <span class="cus"><span class="avs">${cs.slice(0,5).map(c=>`<i style="background:${avColor(c.name)}">${esc(c.name.trim()[0]||'?').toUpperCase()}</i>`).join('')}</span><span class="ct"><b data-rk="t-cust" data-rf="1">${cs.length}</b><small>${cs.length===1?'customer':'customers'}</small></span></span>
+    <span class="cus"><span class="avs">${cs.slice(0,5).map(c=>dotFace(c.name)).join('')}</span><span class="ct"><b data-rk="t-cust" data-rf="1">${cs.length}</b><small>${cs.length===1?'customer':'customers'}</small></span></span>
     ${owing.length?`<span class="owe2">${owing.length} ${owing.length===1?'owes':'owe'} you <b>${fmt(owing.reduce((t,c)=>t+c.owed,0))}</b></span>`:''}</button>`:'';
-  return head+`<div class="bento">${c1}${c2}${c3}${c4}${c5}${c6}${c7}${c8}${c9}</div>`;
+  return head+`<div class="bento">${c1}${c2}${c3}${whoCard(true)}${c4}${c5}${c6}${c7}${c8}${c9}</div>`;
 }
 function todayMotion(){
   const v=$('#view');if(!v||!window.gsap)return;
@@ -2666,7 +2788,7 @@ vStock=function(){
   const grid=`<div class="grid2 bento2">${S.stock.length?shopTile:''}${list.map(x=>{
     const st=stockState(x),pct=Math.max(0,Math.min(1,x.qty/Math.max(x.low*3,x.qty,1)));
     return `<button class="card click sc ${st}" data-sid="${x.id}" data-act="update-stock" data-id="${x.id}" aria-label="${esc(x.name)}, ${fmtN(x.qty)} ${esc(x.unit)}${st==='ok'?'':st==='out'?', finished':', running low'}. Tap to update.">
-      <span class="srow"><span class="sart">${art(ingArt(x.name,x.category),48)}</span>${st!=='ok'?`<span class="chipx ${st==='low'?'lo':''}">${st==='out'?'Out':'Low'}</span>`:''}</span>
+      <span class="srow"><span class="sart">${pic(ingArt(x.name,x.category),64)}</span>${st!=='ok'?`<span class="chipx ${st==='low'?'lo':''}">${st==='out'?'Out':'Low'}</span>`:''}</span>
       <span class="nm">${esc(x.name)}</span>
       <span class="sq"><b class="rn" data-rk="q${x.id}">${fmtN(x.qty)}</b> ${esc(x.unit)}</span>
       <span class="bar2"><i class="${st==='ok'?'':st==='low'?'lo':'out'}" style="width:${Math.max(4,pct*100)}%"></i></span>
@@ -2694,7 +2816,7 @@ vMoney=function(){
       <span class="rings3"><svg viewBox="0 0 92 92" aria-hidden="true">${ring(38,t.inn/mx,'#1E7F54')}${ring(27,t.out/mx,'#B35400')}${ring(16,Math.max(0,t.left)/mx,'#1F5C99')}</svg></span>
       <span class="lg3"><span><i style="background:#1E7F54"></i>In <b>${fmt(t.inn)}</b></span><span><i style="background:#B35400"></i>Out <b>${fmt(t.out)}</b></span></span></div>
     <div class="bx"><button class="hd" data-act="go-owing"><h3>Owes you</h3><span class="chev">${ICON_R}</span></button>
-      ${ow.length?`<span style="display:flex;flex-direction:column;margin-top:6px">${ow.slice(0,3).map(c=>`<button class="owr" data-act="view-customer" data-key="${esc(c.key)}"><i style="background:${avColor(c.name)}">${esc((c.name.trim()[0]||'?').toUpperCase())}</i><span>${esc(c.name)}</span><em>${fmt(c.owed)}</em></button>`).join('')}</span><span class="k" style="margin-top:auto;padding-top:6px">Not in Money in until paid</span>`:`<div class="none">${art('coins',24)}<span>Nobody owes you.</span></div>`}</div>
+      ${ow.length?`<span style="display:flex;flex-direction:column;margin-top:6px">${ow.slice(0,3).map(c=>`<button class="owr" data-act="view-customer" data-key="${esc(c.key)}">${dotFace(c.name)}<span>${esc(c.name)}</span><em>${fmt(c.owed)}</em></button>`).join('')}</span><span class="k" style="margin-top:auto;padding-top:6px">Not in Money in until paid</span>`:`<div class="none">${art('coins',24)}<span>Nobody owes you.</span></div>`}</div>
     <div class="bx w full"><h3>Where it went</h3>
       <div class="split" role="img" aria-label="Where the money went" style="margin-top:12px">${t.inn||t.out?`<i style="width:${t.cost/mx*100}%;background:var(--warn2)"></i><i style="width:${t.over/mx*100}%;background:var(--muted)"></i>${t.left>0?`<i style="width:${t.left/mx*100}%;background:#1F5C99"></i>`:''}`:''}</div>
       <div class="legend"><div><span style="--c:var(--warn2)">Making food</span><b class="rn fit" data-rk="lg1">${fmt(t.cost)}</b></div><div><span style="--c:var(--muted)">Running costs</span><b class="rn fit" data-rk="lg2">${fmt(t.over)}</b></div><div><span style="--c:#1F5C99">Kept</span><b class="rn fit" data-rk="lg3">${fmt(Math.max(0,t.left))}</b></div></div>${per}
@@ -2711,7 +2833,7 @@ vRecipes=function(){
   let top='';const bs=!q&&S.recipes.length?bestSeller():null;
   if(bs){const rc=recipeCost(bs.r),pr=num(bs.r.price);const kp=S.recipes.map(r=>{const p=num(r.price),c=recipeCost(r).perPortion;return p>0&&c>0?p-c:null}).filter(x=>x!==null);
     const short=S.recipes.filter(r=>(r.ingredients||[]).some(i=>{const s=findStock(i.name),n=needIn(i,s);return s&&n!==null&&s.qty<n})).length;
-    top=`<div class="bento"><button class="bx r best" data-act="open-recipe" data-id="${bs.r.id}" aria-label="Best seller: ${esc(bs.r.name)}"><span class="k">${bs.n?'Best seller':'Recipe'}</span><span class="tl2">${art(recipeArt(bs.r),38)}</span><span class="nm2">${esc(bs.r.name)}</span>
+    top=`<div class="bento"><button class="bx r best" data-act="open-recipe" data-id="${bs.r.id}" aria-label="Best seller: ${esc(bs.r.name)}"><span class="k">${bs.n?'Best seller':'Recipe'}</span><span class="tl2">${pic(recipeArt(bs.r),56)}</span><span class="nm2">${esc(bs.r.name)}</span>
       <span class="plt"><span class="m" data-rk="r-plate" data-rf="1">${pr>0?fmt(pr):'—'}</span><small>/ plate</small></span>${pr>0&&rc.perPortion>0?`<span class="k">you keep ${fmt(Math.max(0,pr-rc.perPortion))}</span>`:''}</button>
       <div class="bx rbk"><h3>Your book</h3><span class="n2" data-rk="r-n" data-rf="1">${S.recipes.length}</span><span class="k">${S.recipes.length===1?'recipe':'recipes'}</span>
       ${short?`<span class="k" style="margin-top:auto"><span class="chipx lo" style="font-size:11px;font-weight:800;color:#fff;border-radius:6px;padding:2px 6px">${short}</span> short on stock</span>`:kp.length?`<span class="kp">${fmt(Math.round(kp.reduce((a,b)=>a+b,0)/kp.length))}</span><span class="k">you keep a plate, on average</span>`:''}</div></div>`}
@@ -2719,7 +2841,7 @@ vRecipes=function(){
   ${S.recipes.length?`<div class="field"><input type="search" id="q" placeholder="Search recipes" value="${esc(U.q)}" aria-label="Search recipes"></div>`:''}${top}
   <div class="grid2">${list.map(r=>{
     const short=(r.ingredients||[]).filter(i=>{const s=findStock(i.name),n=needIn(i,s);return s&&n!==null&&s.qty<n}),c=recipeCost(r);
-    return `<button class="card click rc" data-act="open-recipe" data-id="${r.id}"><span class="srow"><span class="rart">${art(recipeArt(r),48)}</span>${short.length?`<span class="chipx lo" title="Short on ${esc(short[0].name)}">Short</span>`:''}</span><h3>${esc(r.name)}</h3><div class="meta">${r.servings?'serves '+esc(r.servings):esc(r.category||'')}</div>${num(r.price)>0?`<div class="rp"><b>${fmt(r.price)}</b><small>/ plate</small></div>`:''}${c.perPortion>0?`<div class="meta">costs ${fmt(c.perPortion)}${num(r.price)>0?` · keep ${fmt(Math.max(0,num(r.price)-c.perPortion))}`:''}</div>`:''}</button>`}).join('')
+    return `<button class="card click rc" data-act="open-recipe" data-id="${r.id}"><span class="srow"><span class="rart">${pic(recipeArt(r),64)}</span>${short.length?`<span class="chipx lo" title="Short on ${esc(short[0].name)}">Short</span>`:''}</span><h3>${esc(r.name)}</h3><div class="meta">${r.servings?'serves '+esc(r.servings):esc(r.category||'')}</div>${num(r.price)>0?`<div class="rp"><b>${fmt(r.price)}</b><small>/ plate</small></div>`:''}${c.perPortion>0?`<div class="meta">costs ${fmt(c.perPortion)}${num(r.price)>0?` · keep ${fmt(Math.max(0,num(r.price)-c.perPortion))}`:''}</div>`:''}</button>`}).join('')
     ||(S.recipes.length?empty('No match','Try a different word.'):empty('Your recipe book is empty','Add your first recipe. List its ingredients so stock can update when you cook.','recipes'))}</div>`;
 };
 try{if(READY)render()}catch(e){}
@@ -3078,7 +3200,7 @@ document.addEventListener('bm-launched',syncTheme);syncTheme();
     });
     el.querySelector('.tv-x').addEventListener('click',()=>{memSet(m=>{m.tipHide=m.tipHide||{};Object.keys(m.tipHide).forEach(k=>{if(m.tipHide[k]<td())delete m.tipHide[k]});
       const d=new Date(td()+'T00:00');if(t.week)d.setDate(d.getDate()+6);m.tipHide[t.id]=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});render()});
-    const bar=view.querySelector('.bar');if(bar&&bar.parentNode===view)bar.after(el);else view.prepend(el);
+    const hd=[...view.children].filter(x=>x.matches('.inhd,.bar')).pop();if(hd)hd.after(el);else view.prepend(el); /* below the filter chips, which belong to the colour header */
     card=el;const v=av.querySelector('video');if(v&&v.paused)v.play().catch(()=>{});
     if(fresh){const tx=done.text;go.hidden=true;el.querySelector('.tv-x').hidden=true;cheer(tx);const at=done.at;setTimeout(()=>{if(done&&done.at===at){done=null;render()}},4500-(Date.now()-at))}
   }
