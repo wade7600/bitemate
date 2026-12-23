@@ -6,7 +6,7 @@ const D=JSON.parse(JSON.stringify(D0));
 D.orders.push({id:'n1',customer:'Nana',items:'Waakye x1',total:30,status:'Delivered',due:'2026-12-01',created:'2026-12-01',payments:[{id:'z',amount:30,date:'2026-12-01'}],delivery:'Pickup'});
 D.orders.push({id:'n2',customer:'<img src=x onerror=window.XSS=1>',items:'Waakye x1',total:30,status:'Delivered',due:'2026-12-01',created:'2026-12-01',payments:[{id:'y',amount:30,date:'2026-12-01'}],delivery:'Pickup'});
 async function page(b,{hash='today',data=D}={}){const ctx=await b.newContext({viewport:{width:402,height:874},serviceWorkers:'block',isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  await ctx.addInitScript(d=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('kitchenbook',JSON.stringify(d));localStorage.setItem('bm-moments',JSON.stringify({greet:'2099-01-01'}))}},data);
+  await ctx.addInitScript(d=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('kitchenbook',JSON.stringify(d));localStorage.setItem('bm-moments',JSON.stringify({greet:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}))}},data);
   const p=await ctx.newPage();p.setDefaultTimeout(5000);p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text())});p.on('response',r=>{if(r.status()>=400)p.errs.push(r.status()+' '+r.url())});
   await p.goto(`http://localhost:${PORT}/?nosplash#${hash}`);await p.waitForTimeout(900);return p}
 const go=async(p,h)=>{await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(350)};
