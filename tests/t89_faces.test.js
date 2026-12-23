@@ -12,7 +12,7 @@ async function page(b,{hash='today',data=D}={}){const ctx=await b.newContext({vi
 const go=async(p,h)=>{await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(350)};
 const A={
  async art(b){const p=await page(b,{hash:'stock'});
-  const keys=await p.evaluate(()=>Object.keys(LA)),sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
+  const keys=await p.evaluate(()=>[...Object.keys(LA),...MORE]),sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
   const want=[...keys.map(k=>`art/icons/${k}.webp`),...['orders','stock','recipes','money','customers','done'].map(k=>`art/empty/${k}.webp`)];
   for(const g of 'mf')for(let i=1;i<=20;i++)want.push(`art/avatars/${g}${i}.webp`);
   ok(want.every(f=>fs.existsSync(path.join(ROOT,f))),'every icon, illustration and face file exists');
@@ -22,7 +22,7 @@ const A={
   ok(/bitemate-v89/.test(sw),'cache is v89');
   for(const h of ['today','stock','stock/shopping','recipes','money','orders','orders/customer/ama%20k.']){await go(p,h);
    const bad=await p.evaluate(async()=>{const im=[...document.querySelectorAll('#view img')];await Promise.all(im.map(i=>i.decode().catch(()=>0)));return im.filter(i=>!i.naturalWidth).map(i=>i.src)});ok(!bad.length,`all pictures load on ${h} ${bad}`)}
-  ok(await p.evaluate(()=>[['Tilapia','fish'],['Bread','bread'],['Gari','flour'],['Margarine','milk'],['Groundnut paste','jar']].every(([n,k])=>ingArt(n,'Ingredient')===k)&&[['Waakye','rice'],['Banku and tilapia','fish'],['Kelewele','plantain'],['Waakye with rice','rice'],['Jollof with tilapia','jollof']].every(([n,k])=>recipeArt({name:n,category:'Main'})===k)),'Ghanaian food gets the right picture');
+  ok(await p.evaluate(()=>[['Tilapia','fish'],['Bread','bread'],['Gari','flour'],['Margarine','milk'],['Groundnut paste','jar'],['Beans','beans'],['Black-eyed beans','beans'],['Green beans','greens'],['Baked beans','tin'],['Kontomire','greens']].every(([n,k])=>ingArt(n,'Ingredient')===k)&&[['Waakye','waakye'],['Banku and tilapia','banku'],['Fufu and light soup','fufu'],['Kenkey and fish','kenkey'],['Red red','redred'],['Kelewele','kelewele'],['Kontomire stew','kontomire'],['Yam and palava sauce','kontomire'],['Grilled tilapia','fish'],['Fried plantain','plantain'],['Rice and beans','waakye'],['Jollof with kelewele','jollof'],['Fried rice','friedrice']].every(([n,k])=>recipeArt({name:n,category:'Main'})===k)),'Ghanaian food gets the right picture');
   ok(await p.evaluate(()=>ingArt('Tomato paste','Ingredient')==='tin'&&ingArt('Tomatoes','Ingredient')==='tomato'&&ingArt('Rice','Ingredient')==='sack'),'tomato paste gets the tin, tomatoes stay tomatoes');
   for(const [h,sel] of [['stock','.chips'],['orders','.chips']]){await go(p,'today');await go(p,h);await p.waitForTimeout(300);
    const v=await p.evaluate(q=>{const c=document.querySelector('#view '+q),h=document.getElementById('hdbg').getBoundingClientRect(),r=c.getBoundingClientRect();return !c.classList.contains('inhd')||r.bottom<=h.bottom},sel);ok(v,h+' filter chips sit on the coloured header, so they can be read')}

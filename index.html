@@ -1730,6 +1730,9 @@ function ingArt(name,cat){
   if(hasW(n,['tilapia','salmon','koobi','momoni','mackerel','herring','red fish']))return 'fish';
   if(hasW(n,['bread','bun']))return 'bread';
   if(/\bgari\b|corn dough|cassava dough|oats/.test(n))return 'flour';
+  if(hasW(n,['green bean']))return 'greens';
+  if(hasW(n,['baked bean']))return 'tin';
+  if(/\bbeans?\b|cowpea/.test(n))return 'beans';
   if(hasW(n,['groundnut','peanut','honey','jam']))return 'jar';
   if(hasW(n,['butter','margarine','cheese']))return 'milk';
   if(hasW(n,['salt']))return 'salt';
@@ -1743,9 +1746,15 @@ function recipeArt(r){
   if(hasW(n,['smoothie','juice','zobo','drink','shake','yoghurt','yogurt']))return 'cup';
   if(hasW(n,['salad','coleslaw','slaw']))return 'saladpic';
   if(hasW(n,['jollof']))return 'jollof';
-  if(hasW(n,['waakye']))return 'rice';
+  if(hasW(n,['waakye','rice and beans','rice & beans','beans and rice']))return 'waakye';
+  if(hasW(n,['banku','akple']))return 'banku';
+  if(hasW(n,['fufu','omo tuo','omotuo','rice ball']))return 'fufu';
+  if(hasW(n,['kenkey','dokono']))return 'kenkey';
+  if(hasW(n,['red red','redred','red-red','gobe','gob3','beans']))return 'redred';
+  if(hasW(n,['kelewele']))return 'kelewele';
+  if(hasW(n,['kontomire','palava','palaver','ampesi']))return 'kontomire';
   if(hasW(n,['tilapia']))return 'fish';
-  if(hasW(n,['kelewele','plantain']))return 'plantain';
+  if(hasW(n,['plantain']))return 'plantain';
   if(hasW(n,['indomie']))return 'assorted';
   if(hasW(n,['fried rice','rice']))return hasW(n,['fried'])?'friedrice':'rice';
   if(hasW(n,['spaghetti','pasta','noodle','macaroni','assorted']))return 'assorted';
@@ -1767,7 +1776,8 @@ const srcIcon=s=>`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" st
 const DISH={jollof:1,friedrice:1,assorted:1,grilled:1,saladpic:1};
 const BARE={coins:1,sparkle:1,flame:1,house:1,wrench:1,van:1,dots:1,jollof:1,friedrice:1,assorted:1,grilled:1,saladpic:1,pepper:1,carrot:1,greens:1,cucumber:1,garlic:1,plantain:1,yam:1,cubes:1,flour:1,meat:1,salt:1,sugar:1,milk:1,sausage:1};
 /* v89: 3D pictures (made for BiteMATE). pic() is for things: food, packaging, money. art() stays for small line icons in headings. */
-const pic=(k,px)=>`<img class="pi" src="art/icons/${LA[k]||k==='tin'?k:'basket'}.webp" width="${px}" height="${px}" alt="" decoding="sync" draggable="false">`;
+const MORE=new Set(['tin','waakye','banku','fufu','kenkey','redred','kelewele','kontomire','beans']); /* pictures with no line-icon version */
+const pic=(k,px)=>`<img class="pi" src="art/icons/${LA[k]||MORE.has(k)?k:'basket'}.webp" width="${px}" height="${px}" alt="" decoding="sync" draggable="false">`;
 const tile=(k,cls='',extra='')=>`<span class="tile lat ${cls}">${pic(k,cls==='sm'?42:56)}${extra}</span>`;
 const initialsOf=t=>{
   const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
